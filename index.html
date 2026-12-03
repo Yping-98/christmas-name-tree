@@ -557,7 +557,7 @@
       for (var py = 0; py < height; py++) {
         for (var px = 0; px < width; px++) {
           var alpha = rgba[(py * width + px) * 4 + 3];
-          if (alpha > 110) {
+          if (alpha > 135) {
             candidates.push({ px: px, py: py, alpha: alpha });
           }
         }
@@ -581,18 +581,18 @@
         var c = candidates[Math.floor(i)];
         var nx = (c.px / width - 0.5) * worldWidth;
         var ny = (0.5 - c.py / height) * worldHeight;
-        result.push({ x: nx, y: ny, z: (Math.sin(i * 1.7) * 0.25) });
+        result.push({ x: nx, y: ny, z: (Math.sin(i * 1.7) * 0.08) });
       }
       var halfW = worldWidth / 2;
       var halfH = worldHeight / 2;
       while (result.length < maxPoints) {
         var src = result[result.length % candidates.length];
-        var jx = src.x + (Math.random() - 0.5) * 0.08;
-        var jy = src.y + (Math.random() - 0.5) * 0.08;
+        var jx = src.x + (Math.random() - 0.5) * 0.04;
+        var jy = src.y + (Math.random() - 0.5) * 0.04;
         result.push({
           x: Math.max(-halfW, Math.min(halfW, jx)),
           y: Math.max(-halfH, Math.min(halfH, jy)),
-          z: (Math.random() - 0.5) * 0.2
+          z: (Math.random() - 0.5) * 0.08
         });
       }
       return result;
@@ -600,20 +600,20 @@
 
     function sampleNamePoints(name, maxPoints, worldWidth, worldHeight) {
       if (typeof document === 'undefined' || !document) return [];
-      var cw = 480;
-      var ch = 150;
+      var cw = 760;
+      var ch = 220;
       var off = document.createElement('canvas');
       off.width = cw;
       off.height = ch;
       var octx = off.getContext('2d');
       octx.clearRect(0, 0, cw, ch);
 
-      var fontSize = 84;
-      octx.font = '700 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+      var fontSize = 114;
+      octx.font = '500 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
       var measured = octx.measureText(name).width;
-      if (measured > cw - 40) {
-        fontSize = Math.max(28, Math.floor(fontSize * ((cw - 40) / measured)));
-        octx.font = '700 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+      if (measured > cw - 56) {
+        fontSize = Math.max(40, Math.floor(fontSize * ((cw - 56) / measured)));
+        octx.font = '500 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
       }
       octx.fillStyle = '#ffffff';
       octx.textAlign = 'center';
@@ -621,7 +621,7 @@
       octx.fillText(name, cw / 2, ch / 2);
 
       var img = octx.getImageData(0, 0, cw, ch);
-      return samplePointsFromPixelBuffer(img.data, cw, ch, maxPoints, worldWidth || 9.2, worldHeight || 3.0);
+      return samplePointsFromPixelBuffer(img.data, cw, ch, maxPoints, worldWidth || 11.6, worldHeight || 3.6);
     }
 
     function createHeartPoints(count, scale) {
@@ -638,6 +638,8 @@
       }
       return pts;
     }
+
+    var FESTIVE_BULB_COLORS = ['#ff4d6d', '#ffd166', '#4cc9f0', '#2ec4b6', '#c77dff', '#ff85a1'];
 
     function createTreeData(profile, isMobile) {
       var needleCount = isMobile ? 5500 : 9500;
@@ -661,6 +663,21 @@
         var orbIdx = i % 3;
         var from = orbPath(orbIdx, u);
 
+        var roleRoll = rand();
+        var isGoldTip = profile.traits.gold ? roleRoll < 0.32 : roleRoll < 0.16;
+        var tone = 'needle';
+        var gemColor = null;
+        if (isGoldTip) {
+          tone = 'light';
+        } else if (roleRoll < 0.23) {
+          tone = 'gem';
+          gemColor = FESTIVE_BULB_COLORS[i % FESTIVE_BULB_COLORS.length];
+        } else if (branchSplay > 0.78 && rand() < 0.45) {
+          tone = 'frost';
+        } else if (rand() < 0.28) {
+          tone = 'aurora';
+        }
+
         needles[i] = {
           x: r * Math.cos(branchAngle),
           y: y,
@@ -671,15 +688,18 @@
           u: u,
           bornAt: 3.0 + u * 2.9,
           phase: rand() * Math.PI * 2,
-          size: 0.7 + rand() * 1.4,
-          isGoldTip: profile.traits.gold ? rand() < 0.36 : rand() < 0.16
+          size: tone === 'gem' ? (1.2 + rand() * 0.9) : (0.65 + rand() * 1.25),
+          isGoldTip: isGoldTip,
+          tone: tone,
+          gemColor: gemColor
         };
       }
 
-      var ornamentCount = isMobile ? 42 : 76;
+      var ornamentCount = isMobile ? 88 : 148;
+      var ornamentPalette = profile.theme.ornaments.concat(FESTIVE_BULB_COLORS);
       var ornaments = [];
       for (var j = 0; j < ornamentCount; j++) {
-        var ou = 0.08 + rand() * 0.82;
+        var ou = 0.06 + rand() * 0.85;
         var orad = TREE_CFG.radius * (1 - ou * 0.93) * 0.96;
         var oang = (j * 2.39996) + rand() * 0.35;
         ornaments.push({
@@ -687,10 +707,10 @@
           y: ou * TREE_CFG.height,
           z: orad * Math.sin(oang),
           u: ou,
-          color: profile.theme.ornaments[j % profile.theme.ornaments.length],
+          color: ornamentPalette[j % ornamentPalette.length],
           phase: rand() * Math.PI * 2,
-          size: 2.8 + rand() * 2.2,
-          isHeart: profile.traits.love && (j % 3 === 0)
+          size: 3.2 + rand() * 2.4,
+          isHeart: profile.traits.love && (j % 4 === 0)
         });
       }
 
@@ -775,8 +795,8 @@
       this.profile = profile;
       this.isMobile = !!isMobile;
       this.treeData = createTreeData(profile, this.isMobile);
-      var maxNamePts = this.isMobile ? 420 : 720;
-      var pts = namePointsOverride || sampleNamePoints(profile.name, maxNamePts, 9.2, 3.0);
+      var maxNamePts = this.isMobile ? 1100 : 1800;
+      var pts = namePointsOverride || sampleNamePoints(profile.name, maxNamePts, 11.6, 3.6);
       if (!pts || typeof pts.length !== 'number') pts = [];
       this.baseNamePts = pts;
 
@@ -817,7 +837,7 @@
           oy: startOrb.y,
           oz: startOrb.z,
           orbIdx: orbIdx,
-          size: 1.4 + (i % 4) * 0.45
+          size: 0.65 + (i % 3) * 0.18
         };
       }
 
@@ -861,7 +881,7 @@
 
       if (mode === 'name') {
         var pts = this.baseNamePts || [];
-        var stride = Math.max(1, Math.floor(pts.length / 260));
+        var stride = Math.max(1, Math.floor(pts.length / 480));
         for (var i = 0; i < pts.length; i += stride) {
           var src = pts[i] || { x: 0, y: 0, z: 0 };
           particles.push({
@@ -871,7 +891,8 @@
             vy: (src.y || 0) * 1.15 + 0.6,
             vz: (src.z || 0) * 0.8,
             color: i % 2 === 0 ? colorA : '#ffffff',
-            size: 2.1
+            size: 1.15,
+            isTextSpark: true
           });
         }
         if (this.profile.traits.love) {
@@ -957,7 +978,7 @@
       return [
         { key: 'spawn-fw-1', at: 13.2, x: -4.8, y: 10.6, z: -2.5, mode: 'burst', hasBoom: false },
         { key: 'spawn-fw-2', at: 14.3, x: 4.9, y: 10.9, z: -2.2, mode: love ? 'heart' : 'burst', hasBoom: true },
-        { key: 'spawn-fw-name', at: 15.5, x: 0, y: 11.4, z: -3.0, mode: 'name', hasBoom: true }
+        { key: 'spawn-fw-name', at: 15.5, x: 0, y: 11.7, z: -1.8, mode: 'name', hasBoom: true }
       ];
     };
 
@@ -1567,6 +1588,45 @@
         return c;
       }
 
+      function createSharpDotSprite(hexColor) {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.16, '#ffffff');
+        grad.addColorStop(0.32, hexToRgba(hexColor, 0.85));
+        grad.addColorStop(0.58, hexToRgba(hexColor, 0.14));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      }
+
+      function createBaubleSprite(hexColor) {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var halo = g.createRadialGradient(32, 32, 10, 32, 32, 32);
+        halo.addColorStop(0, hexToRgba(hexColor, 0.55));
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = halo;
+        g.fillRect(0, 0, 64, 64);
+
+        var body = g.createRadialGradient(25, 24, 2, 32, 32, 20);
+        body.addColorStop(0, '#ffffff');
+        body.addColorStop(0.22, hexColor);
+        body.addColorStop(0.85, hexToRgba(hexColor, 0.92));
+        body.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = body;
+        g.beginPath();
+        g.arc(32, 32, 20, 0, Math.PI * 2);
+        g.fill();
+        return c;
+      }
+
       function hexToRgba(hex, alpha) {
         var clean = (hex || '#ffffff').replace('#', '');
         if (clean.length === 3) {
@@ -1631,11 +1691,19 @@
           white: createGlowSprite('#ffffff'),
           love: createGlowSprite('#fb7185'),
           gold: createGlowSprite('#ffd32a'),
-          ornaments: {}
+          sharpNeedle: createSharpDotSprite(theme.needle),
+          sharpLight: createSharpDotSprite(theme.light),
+          sharpWhite: createSharpDotSprite('#ffffff'),
+          ornaments: {},
+          baubles: {}
         };
-        for (var i = 0; i < theme.ornaments.length; i++) {
-          var c = theme.ornaments[i];
-          this.sprites.ornaments[c] = createGlowSprite(c);
+        var allColors = theme.ornaments.concat(['#ff4d6d', '#ffd166', '#4cc9f0', '#2ec4b6', '#c77dff', '#ff85a1']);
+        for (var i = 0; i < allColors.length; i++) {
+          var c = allColors[i];
+          if (!this.sprites.ornaments[c]) {
+            this.sprites.ornaments[c] = createGlowSprite(c);
+            this.sprites.baubles[c] = createBaubleSprite(c);
+          }
         }
       };
 
@@ -1845,8 +1913,8 @@
             }
             var proj = project3D(px, py, pz, this.cam);
             if (proj.visible) {
-              var sp = (i % 3 === 0) ? this.sprites.light : this.sprites.needle;
-              this.drawSprite(sp, proj.sx, proj.sy, np.size * proj.scale * 0.042, alpha);
+              var sp = (i % 4 === 0) ? (this.sprites.sharpWhite || this.sprites.white) : ((i % 2 === 0) ? (this.sprites.sharpLight || this.sprites.light) : (this.sprites.sharpNeedle || this.sprites.needle));
+              this.drawSprite(sp, proj.sx, proj.sy, np.size * proj.scale * 0.029, alpha);
             }
           }
         }
@@ -1879,8 +1947,16 @@
           var pN = project3D(nd.x, nd.y, nd.z, this.cam);
           if (pN.visible) {
             var spr = this.sprites.needle;
-            if (lit && nd.isGoldTip) {
-              spr = (state.profile.traits && state.profile.traits.gold) ? this.sprites.gold : this.sprites.light;
+            if (lit) {
+              if (nd.isGoldTip) {
+                spr = (state.profile.traits && state.profile.traits.gold) ? this.sprites.gold : this.sprites.light;
+              } else if (nd.tone === 'gem' && nd.gemColor && this.sprites.ornaments[nd.gemColor]) {
+                spr = this.sprites.ornaments[nd.gemColor];
+              } else if (nd.tone === 'aurora') {
+                spr = this.sprites.aurora;
+              } else if (nd.tone === 'frost') {
+                spr = this.sprites.white;
+              }
             }
             this.drawSprite(spr, pN.sx, pN.sy, nd.size * pN.scale * (lit ? 0.042 : 0.03), alpha);
           }
@@ -1893,15 +1969,19 @@
             if (orn.y < state.veilFrontY) continue;
             var pO = project3D(orn.x, orn.y, orn.z, this.cam);
             if (pO.visible) {
-              var pulse = 0.7 + 0.3 * Math.sin(t * 3.1 + orn.phase);
+              var pulse = 0.72 + 0.28 * Math.sin(t * 3.1 + orn.phase);
               if (orn.isHeart) {
                 var lobe = orn.size * pO.scale * 0.03;
                 this.drawSprite(this.sprites.love, pO.sx - lobe * 0.62, pO.sy - lobe * 0.2, lobe * 1.25, pulse * 0.72);
                 this.drawSprite(this.sprites.love, pO.sx + lobe * 0.62, pO.sy - lobe * 0.2, lobe * 1.25, pulse * 0.72);
                 this.drawSprite(this.sprites.love, pO.sx, pO.sy + lobe * 0.32, orn.size * pO.scale * 0.048, pulse);
               } else {
+                var bSpr = (this.sprites.baubles && this.sprites.baubles[orn.color]) || this.sprites.ornaments[orn.color] || this.sprites.light;
                 var oSpr = this.sprites.ornaments[orn.color] || this.sprites.light;
-                this.drawSprite(oSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.045, pulse);
+                ctx.globalCompositeOperation = 'source-over';
+                this.drawSprite(bSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.036, 0.92);
+                ctx.globalCompositeOperation = 'lighter';
+                this.drawSprite(oSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.048, pulse * 0.52);
               }
             }
           }
@@ -2141,11 +2221,15 @@
             }
             if (pF.visible) {
               var fSpr = this.sprites.light;
-              if (fpt.color === '#fb7185') fSpr = this.sprites.love;
-              else if (fpt.color === '#ffffff') fSpr = this.sprites.white;
-              else if (fpt.color === theme.aurora) fSpr = this.sprites.aurora;
-              else if (fpt.color === theme.needle) fSpr = this.sprites.needle;
-              this.drawSprite(fSpr, pF.sx, pF.sy, fpt.size * pF.scale * 0.045, fwFade);
+              if (fpt.isTextSpark) {
+                fSpr = fpt.color === '#ffffff' ? (this.sprites.sharpWhite || this.sprites.white) : (this.sprites.sharpLight || this.sprites.light);
+              } else {
+                if (fpt.color === '#fb7185') fSpr = this.sprites.love;
+                else if (fpt.color === '#ffffff') fSpr = this.sprites.white;
+                else if (fpt.color === theme.aurora) fSpr = this.sprites.aurora;
+                else if (fpt.color === theme.needle) fSpr = this.sprites.needle;
+              }
+              this.drawSprite(fSpr, pF.sx, pF.sy, fpt.size * pF.scale * (fpt.isTextSpark ? 0.027 : 0.045), fwFade);
             }
           }
         }
