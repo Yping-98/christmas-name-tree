@@ -318,12 +318,242 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* 个性化定制侧边抽屉 */
+    .custom-trigger-btn {
+      margin-top: 12px;
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(226, 232, 240, 0.9);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .custom-trigger-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 201, 138, 0.6);
+    }
+
+    #custom-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(380px, 92vw);
+      z-index: 45;
+      background: rgba(9, 14, 28, 0.88);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      padding: 20px 18px 28px;
+      overflow-y: auto;
+      transform: translateX(104%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+    }
+    #custom-drawer.open { transform: translateX(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .drawer-title { font-size: 16px; font-weight: 600; color: #fef3c7; }
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .drawer-section {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .drawer-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.92);
+      margin-bottom: 10px;
+    }
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip-toggle {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(226, 232, 240, 0.85);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip-toggle.active {
+      background: rgba(255, 201, 138, 0.22);
+      border-color: rgba(255, 201, 138, 0.8);
+      color: #fef3c7;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.82);
+      margin-top: 8px;
+    }
+    .slider-row input[type="range"] { flex: 1; accent-color: #fbbf24; }
+    .file-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .file-upload-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .photo-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .photo-thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-thumb button {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 10px;
+      line-height: 16px;
+      cursor: pointer;
+    }
+    .glass-textarea {
+      width: 100%;
+      min-height: 60px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.55);
+      color: #f8fafc;
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+    }
+    .drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .outline-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 201, 138, 0.5);
+      background: rgba(255, 201, 138, 0.12);
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .outline-btn:hover { background: rgba(255, 201, 138, 0.22); }
+    .helper-note {
+      font-size: 11px;
+      line-height: 1.5;
+      color: rgba(148, 163, 184, 0.85);
+      margin-top: 6px;
+    }
+
+    /* 树上拍立得照片放大预览弹窗 */
+    #photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 18, 0.82);
+      backdrop-filter: blur(10px);
+    }
+    #photo-lightbox.open { display: flex; }
+    .polaroid-modal {
+      position: relative;
+      max-width: min(440px, 90vw);
+      padding: 14px 14px 20px;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .polaroid-modal img {
+      display: block;
+      max-width: 100%;
+      max-height: 64vh;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+    .polaroid-caption {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .polaroid-nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .polaroid-nav button {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <canvas id="stage"></canvas>
 
   <div id="hud-controls">
+    <button class="hud-btn" id="btn-customize" type="button">🎨 定制</button>
     <button class="hud-btn" id="btn-replay" type="button">↻ 重播</button>
     <button class="hud-btn" id="btn-change-name" type="button">✎ 换个名字</button>
     <button class="hud-btn" id="btn-share" type="button">🔗 复制专属链接</button>
@@ -351,6 +581,7 @@
         <input class="glass-input" id="input-msg" type="text" maxlength="32" placeholder="留空将根据名字生成专属诗意落款" autocomplete="off" />
       </div>
       <button class="primary-btn" id="btn-start" type="button">点亮专属圣诞树</button>
+      <button class="custom-trigger-btn" id="btn-open-custom-intro" type="button">🎨 个性化定制（挂饰 / 背景照片 / 音乐）</button>
     </div>
 
     <div class="glass-card" id="card-gift-mode" style="display: none;">
@@ -359,6 +590,82 @@
       <p class="card-desc">夜空星尘已准备就绪，轻点下方按钮开启声音与光影演出。</p>
       <button class="primary-btn" id="btn-open-gift" type="button">点击点亮圣诞树 ✨</button>
       <button class="secondary-link" id="btn-switch-custom" type="button">我也要输入其他名字</button>
+    </div>
+  </div>
+
+  <aside id="custom-drawer" aria-label="个性化定制面板">
+    <div class="drawer-header">
+      <div class="drawer-title">🎨 个性化定制圣诞树</div>
+      <button class="drawer-close" id="btn-close-drawer" type="button">✕</button>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">1. 树上挂饰组合（可多选）</div>
+      <div class="chip-grid" id="ornament-chips">
+        <button class="chip-toggle active" type="button" data-orn="bauble">🔮 彩色玻璃球</button>
+        <button class="chip-toggle active" type="button" data-orn="gift">🎁 丝带礼盒</button>
+        <button class="chip-toggle" type="button" data-orn="candy">🍬 拐杖糖</button>
+        <button class="chip-toggle active" type="button" data-orn="bell">🔔 金色铃铛</button>
+        <button class="chip-toggle" type="button" data-orn="flake">❄️ 冰晶雪花</button>
+        <button class="chip-toggle active" type="button" data-orn="polaroid">📷 拍立得照片</button>
+      </div>
+      <p class="helper-note">开启「拍立得照片」并添加照片后，点击树上的小相框可放大看图。</p>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">2. 背景氛围与照片轮播</div>
+      <div class="chip-grid" id="bg-preset-chips">
+        <button class="chip-toggle active" type="button" data-bg="night-forest">🌲 极光雪夜</button>
+        <button class="chip-toggle" type="button" data-bg="warm-cabin">🔥 暖炉小屋</button>
+        <button class="chip-toggle" type="button" data-bg="starry-nebula">🌌 粉紫星云</button>
+        <button class="chip-toggle" type="button" data-bg="city-bokeh">✨ 冬夜散景</button>
+      </div>
+      <label class="file-upload-btn" for="input-photos">🖼 上传本地照片轮播（支持多选）</label>
+      <input id="input-photos" type="file" accept="image/*" multiple style="display:none" />
+      <div class="photo-thumbs" id="photo-thumbs"></div>
+      <textarea class="glass-textarea" id="input-bg-urls" placeholder="也可粘贴在线照片 URL（每行一个，可写入分享链接）"></textarea>
+      <div class="slider-row">
+        <span>照片亮度</span>
+        <input id="range-bg-bright" type="range" min="10" max="85" value="38" />
+        <span id="val-bg-bright">38%</span>
+      </div>
+      <div class="slider-row">
+        <span>柔焦虚化</span>
+        <input id="range-bg-blur" type="range" min="0" max="16" value="4" />
+        <span id="val-bg-blur">4px</span>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">3. 背景音乐</div>
+      <div class="chip-grid" id="music-chips">
+        <button class="chip-toggle active" type="button" data-music="jingle">🎵 Jingle Bells</button>
+        <button class="chip-toggle" type="button" data-music="silent">🎹 平安夜电钢</button>
+        <button class="chip-toggle" type="button" data-music="waltz">💫 冬夜华尔兹</button>
+        <button class="chip-toggle" type="button" data-music="wish">🎄 圣诞颂歌</button>
+        <button class="chip-toggle" type="button" data-music="fireplace">🔥 暖炉与风铃</button>
+      </div>
+      <label class="file-upload-btn" for="input-audio">🎧 上传本地音频（MP3/M4A）</label>
+      <input id="input-audio" type="file" accept="audio/*" style="display:none" />
+      <div class="helper-note" id="custom-audio-status">当前使用内置 Web Audio 合成声景</div>
+    </div>
+
+    <div class="drawer-actions">
+      <button class="primary-btn" id="btn-apply-custom" type="button">应用效果并立即预览</button>
+      <button class="outline-btn" id="btn-export-html" type="button">🎁 导出含照片的离线专属贺卡 HTML</button>
+      <p class="helper-note">提示：若上传了本地照片，直接复制链接不包含本地图；用「导出离线贺卡」可直接把含照片的单个 HTML 文件发给好友双击打开。</p>
+    </div>
+  </aside>
+
+  <div id="photo-lightbox" role="dialog" aria-modal="true" aria-label="照片回忆预览">
+    <div class="polaroid-modal">
+      <img id="lightbox-img" src="" alt="树上挂饰照片" />
+      <div class="polaroid-caption" id="lightbox-caption"></div>
+      <div class="polaroid-nav">
+        <button id="btn-lb-prev" type="button">← 上一张</button>
+        <button id="btn-lb-close" type="button">关闭</button>
+        <button id="btn-lb-next" type="button">下一张 →</button>
+      </div>
     </div>
   </div>
 
@@ -386,17 +693,50 @@
       return out;
     }
 
+    var ORNAMENT_TYPES = ['bauble', 'gift', 'candy', 'bell', 'flake', 'polaroid'];
+    var BG_PRESETS = [
+      { id: 'night-forest', label: '极光雪夜', top: '#020612', mid: '#071126', bottom: '#040914', glow: '#2fe0a6' },
+      { id: 'warm-cabin', label: '暖炉小屋', top: '#140905', mid: '#28130a', bottom: '#120804', glow: '#ff9f43' },
+      { id: 'starry-nebula', label: '粉紫星云', top: '#0d061c', mid: '#1e1038', bottom: '#090414', glow: '#e879f9' },
+      { id: 'city-bokeh', label: '冬夜散景', top: '#050b18', mid: '#101d35', bottom: '#070b14', glow: '#fbbf24' }
+    ];
+    var MUSIC_TRACKS = [
+      { id: 'jingle', label: 'Jingle Bells 八音盒', tempoMs: 320 },
+      { id: 'silent', label: '平安夜电钢', tempoMs: 460 },
+      { id: 'waltz', label: '冬夜星河华尔兹', tempoMs: 380 },
+      { id: 'wish', label: '圣诞颂歌', tempoMs: 310 },
+      { id: 'fireplace', label: '暖炉与风铃', tempoMs: 750 }
+    ];
+
     function parseShareParams(searchStr) {
       var params = new URLSearchParams(searchStr || '');
       var rawName = (params.get('name') || '').trim();
       var rawMsg = (params.get('msg') || '').trim();
+      var rawOrn = (params.get('orn') || '').trim();
+      var ornaments = rawOrn
+        ? rawOrn.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return ORNAMENT_TYPES.indexOf(s) !== -1; })
+        : [];
+      var rawBg = (params.get('bg') || '').trim();
+      var bgPreset = BG_PRESETS.some(function (b) { return b.id === rawBg; }) ? rawBg : 'night-forest';
+      var rawMusic = (params.get('music') || '').trim();
+      var musicId = MUSIC_TRACKS.some(function (m) { return m.id === rawMusic; }) ? rawMusic : 'jingle';
+      var brightNum = Number(params.get('bgBright'));
+      var blurNum = Number(params.get('bgBlur'));
+      var rawUrls = (params.get('bgUrls') || '').trim();
+      var bgUrls = rawUrls ? rawUrls.split('|').map(function (u) { return u.trim(); }).filter(Boolean) : [];
       return {
         name: sliceSafe(rawName, 16),
-        msg: sliceSafe(rawMsg, 32)
+        msg: sliceSafe(rawMsg, 32),
+        ornaments: ornaments,
+        bgPreset: bgPreset,
+        musicId: musicId,
+        bgBright: isFinite(brightNum) && params.has('bgBright') ? Math.max(10, Math.min(85, brightNum)) : 38,
+        bgBlur: isFinite(blurNum) && params.has('bgBlur') ? Math.max(0, Math.min(16, blurNum)) : 4,
+        bgUrls: bgUrls
       };
     }
 
-    function buildShareUrl(href, name, customMsg) {
+    function buildShareUrl(href, name, customMsg, options) {
       var url = new URL(href);
       url.search = '';
       if (name && name.trim()) {
@@ -404,6 +744,26 @@
       }
       if (customMsg && customMsg.trim()) {
         url.searchParams.set('msg', sliceSafe(customMsg.trim(), 32));
+      }
+      if (options) {
+        if (options.ornaments && options.ornaments.length) {
+          url.searchParams.set('orn', options.ornaments.join(','));
+        }
+        if (options.bgPreset && options.bgPreset !== 'night-forest') {
+          url.searchParams.set('bg', options.bgPreset);
+        }
+        if (options.musicId && options.musicId !== 'jingle') {
+          url.searchParams.set('music', options.musicId);
+        }
+        if (typeof options.bgBright === 'number' && options.bgBright !== 38) {
+          url.searchParams.set('bgBright', String(options.bgBright));
+        }
+        if (typeof options.bgBlur === 'number' && options.bgBlur !== 4) {
+          url.searchParams.set('bgBlur', String(options.bgBlur));
+        }
+        if (options.bgUrls && options.bgUrls.length) {
+          url.searchParams.set('bgUrls', options.bgUrls.slice(0, 8).join('|'));
+        }
       }
       return url.toString();
     }
@@ -500,7 +860,7 @@
       };
     }
 
-    function buildProfile(rawName, customMsg) {
+    function buildProfile(rawName, customMsg, customOpts) {
       var clean = sliceSafe((rawName || '').trim(), 16) || 'My Love';
       var hash = hashStringFNV1a(clean);
       var themeIndex = hash % THEMES.length;
@@ -522,12 +882,29 @@
         }
       }
 
+      var opts = customOpts || {};
+      var defaultOrnaments = ['bauble', 'gift', 'bell'];
+      if (traits.snow) defaultOrnaments.push('flake');
+      if (traits.love) defaultOrnaments.push('candy');
+      var ornamentTypes = (opts.ornaments && opts.ornaments.length)
+        ? opts.ornaments.filter(function (o) { return ORNAMENT_TYPES.indexOf(o) !== -1; })
+        : defaultOrnaments;
+      if (!ornamentTypes.length) ornamentTypes = ['bauble'];
+
+      var bgPreset = BG_PRESETS.some(function (b) { return b.id === opts.bgPreset; }) ? opts.bgPreset : 'night-forest';
+      var musicId = MUSIC_TRACKS.some(function (m) { return m.id === opts.musicId; }) ? opts.musicId : 'jingle';
+      var photoCount = Math.max(0, Number(opts.photoCount) || 0);
+
       return {
         name: clean,
         themeIndex: themeIndex,
         theme: theme,
         traits: traits,
-        subtitle: msg
+        subtitle: msg,
+        ornamentTypes: ornamentTypes,
+        bgPreset: bgPreset,
+        musicId: musicId,
+        photoCount: photoCount
       };
     }
 
@@ -697,20 +1074,40 @@
 
       var ornamentCount = isMobile ? 88 : 148;
       var ornamentPalette = profile.theme.ornaments.concat(FESTIVE_BULB_COLORS);
+      var allowedKinds = (profile.ornamentTypes && profile.ornamentTypes.length) ? profile.ornamentTypes.slice() : ['bauble'];
+      var photoCount = profile.photoCount || 0;
+      if (photoCount === 0) {
+        allowedKinds = allowedKinds.filter(function (k) { return k !== 'polaroid'; });
+        if (!allowedKinds.length) allowedKinds = ['bauble'];
+      }
+      var nonPolaroidKinds = allowedKinds.filter(function (k) { return k !== 'polaroid'; });
+      var maxPolaroids = nonPolaroidKinds.length ? (isMobile ? 8 : 12) : ornamentCount;
       var ornaments = [];
+      var polaroidSeq = 0;
       for (var j = 0; j < ornamentCount; j++) {
         var ou = 0.06 + rand() * 0.85;
         var orad = TREE_CFG.radius * (1 - ou * 0.93) * 0.96;
         var oang = (j * 2.39996) + rand() * 0.35;
+        var kind = allowedKinds[j % allowedKinds.length];
+        if (kind === 'polaroid' && polaroidSeq >= maxPolaroids) {
+          kind = nonPolaroidKinds[j % nonPolaroidKinds.length];
+        }
+        var photoIndex = -1;
+        if (kind === 'polaroid' && photoCount > 0) {
+          photoIndex = polaroidSeq % photoCount;
+          polaroidSeq++;
+        }
         ornaments.push({
           x: orad * Math.cos(oang),
           y: ou * TREE_CFG.height,
           z: orad * Math.sin(oang),
           u: ou,
+          kind: kind,
+          photoIndex: photoIndex,
           color: ornamentPalette[j % ornamentPalette.length],
           phase: rand() * Math.PI * 2,
-          size: 3.2 + rand() * 2.4,
-          isHeart: profile.traits.love && (j % 4 === 0)
+          size: kind === 'polaroid' ? (5.2 + rand() * 1.4) : (3.2 + rand() * 2.4),
+          isHeart: profile.traits.love && kind === 'bauble' && (j % 4 === 0)
         });
       }
 
@@ -1457,7 +1854,58 @@
       this.muted = false;
       this.melodyTimer = null;
       this.noteIndex = 0;
+      this.trackId = 'jingle';
+      this.customAudioEl = null;
+      this.customAudioUrl = '';
+      this.analyser = null;
+      this.energyData = null;
     }
+
+    AudioEngine.prototype.setTrack = function (trackId) {
+      if (MUSIC_TRACKS.some(function (m) { return m.id === trackId; })) {
+        this.trackId = trackId;
+      }
+      if (this.customAudioEl) {
+        this.customAudioEl.pause();
+      }
+      this.customAudioUrl = '';
+    };
+
+    AudioEngine.prototype.setCustomAudio = function (url) {
+      this.stop();
+      this.customAudioUrl = url || '';
+      if (typeof Audio === 'undefined' || !url) return;
+      if (!this.customAudioEl) {
+        this.customAudioEl = new Audio();
+        this.customAudioEl.loop = true;
+      }
+      this.customAudioEl.src = url;
+      this.customAudioEl.muted = this.muted;
+      if (this.ctx && !this.analyser && typeof this.ctx.createMediaElementSource === 'function') {
+        try {
+          var src = this.ctx.createMediaElementSource(this.customAudioEl);
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 64;
+          this.energyData = new Uint8Array(this.analyser.frequencyBinCount);
+          src.connect(this.analyser);
+          this.analyser.connect(this.ctx.destination);
+        } catch (e) {}
+      }
+    };
+
+    AudioEngine.prototype.getBeatEnergy = function (elapsed) {
+      if (this.muted) return 0;
+      if (this.customAudioUrl && this.analyser && this.energyData && this.customAudioEl && !this.customAudioEl.paused) {
+        this.analyser.getByteFrequencyData(this.energyData);
+        var sum = 0;
+        for (var i = 0; i < Math.min(8, this.energyData.length); i++) sum += this.energyData[i];
+        return Math.min(1, sum / (8 * 200));
+      }
+      if (this.melodyTimer) {
+        return 0.25 + 0.25 * Math.max(0, Math.sin((elapsed || 0) * 6.2));
+      }
+      return 0;
+    };
 
     AudioEngine.prototype.unlock = function () {
       if (typeof window === 'undefined') return;
@@ -1473,6 +1921,9 @@
 
     AudioEngine.prototype.setMuted = function (m) {
       this.muted = !!m;
+      if (this.customAudioEl) {
+        this.customAudioEl.muted = this.muted;
+      }
       if (this.muted) {
         this.stop();
       }
@@ -1482,6 +1933,9 @@
       if (this.melodyTimer) {
         clearInterval(this.melodyTimer);
         this.melodyTimer = null;
+      }
+      if (this.customAudioEl) {
+        this.customAudioEl.pause();
       }
     };
 
@@ -1527,25 +1981,83 @@
     AudioEngine.prototype.startMusicBoxLoop = function () {
       this.stop();
       if (this.muted) return;
-      var notes = [
-        659.25, 659.25, 659.25, 0,
-        659.25, 659.25, 659.25, 0,
-        659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
-        698.46, 698.46, 698.46, 698.46,
-        698.46, 659.25, 659.25, 659.25,
-        659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
-      ];
+      if (this.customAudioUrl && this.customAudioEl) {
+        this.customAudioEl.currentTime = 0;
+        this.customAudioEl.play().catch(function () {});
+        return;
+      }
+
+      var tracks = {
+        jingle: {
+          tempo: 330,
+          wave: 'triangle',
+          notes: [
+            659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
+            659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+            698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
+            659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+          ],
+          bass: [261.63, 0, 0, 0, 196.0, 0, 0, 0, 261.63, 0, 0, 0, 261.63, 0, 0, 0, 174.61, 0, 0, 0, 261.63, 0, 0, 0, 196.0, 0, 0, 0, 196.0, 0, 0, 0]
+        },
+        silent: {
+          tempo: 460,
+          wave: 'sine',
+          notes: [
+            392.0, 440.0, 392.0, 329.63, 0, 392.0, 440.0, 392.0, 329.63, 0,
+            587.33, 587.33, 493.88, 0, 523.25, 523.25, 392.0, 0,
+            440.0, 440.0, 523.25, 493.88, 440.0, 392.0, 440.0, 392.0, 329.63, 0
+          ],
+          bass: [196.0, 0, 130.81, 0, 0, 196.0, 0, 130.81, 0, 0, 196.0, 0, 146.83, 0, 130.81, 0, 196.0, 0, 174.61, 0, 130.81, 0, 196.0, 0, 130.81, 0, 0, 0]
+        },
+        waltz: {
+          tempo: 370,
+          wave: 'sine',
+          notes: [
+            523.25, 659.25, 783.99, 659.25, 783.99, 1046.5,
+            987.77, 783.99, 659.25, 587.33, 659.25, 783.99,
+            698.46, 587.33, 523.25, 493.88, 587.33, 659.25,
+            523.25, 0, 523.25, 587.33, 659.25, 783.99
+          ],
+          bass: [130.81, 261.63, 329.63, 196.0, 293.66, 392.0, 174.61, 261.63, 349.23, 196.0, 246.94, 392.0]
+        },
+        wish: {
+          tempo: 310,
+          wave: 'triangle',
+          notes: [
+            392.0, 523.25, 523.25, 587.33, 523.25, 493.88, 440.0, 440.0,
+            440.0, 587.33, 587.33, 659.25, 587.33, 523.25, 493.88, 392.0,
+            392.0, 659.25, 659.25, 698.46, 659.25, 587.33, 523.25, 440.0,
+            392.0, 392.0, 440.0, 587.33, 493.88, 523.25, 0, 0
+          ],
+          bass: [130.81, 0, 0, 0, 174.61, 0, 0, 0, 196.0, 0, 0, 0, 130.81, 0, 196.0, 0]
+        },
+        fireplace: {
+          tempo: 780,
+          wave: 'sine',
+          notes: [523.25, 0, 659.25, 783.99, 0, 1046.5, 0, 587.33, 0, 880.0, 0, 659.25],
+          bass: [130.81, 0, 0, 196.0, 0, 0]
+        }
+      };
+
+      var cfg = tracks[this.trackId] || tracks.jingle;
       var self = this;
       this.noteIndex = 0;
       this.melodyTimer = setInterval(function () {
         if (self.muted) return;
-        var f = notes[self.noteIndex % notes.length];
-        self.noteIndex++;
+        var idx = self.noteIndex++;
+        var f = cfg.notes[idx % cfg.notes.length];
+        var b = cfg.bass[idx % cfg.bass.length];
         if (f > 0) {
-          self.playTone(f, 0.42, 'triangle', 0.045, 0);
-          self.playTone(f * 2, 0.25, 'sine', 0.014, 0.01);
+          self.playTone(f, self.trackId === 'silent' ? 0.72 : 0.44, cfg.wave, 0.045, 0);
+          self.playTone(f * 2, 0.28, 'sine', 0.012, 0.01);
         }
-      }, 340);
+        if (b > 0) {
+          self.playTone(b, 0.65, 'sine', 0.025, 0);
+        }
+        if (self.trackId === 'fireplace' && idx % 2 === 0) {
+          self.playFireworkBoom(true);
+        }
+      }, cfg.tempo);
     };
 
     AudioEngine.prototype.playCue = function (cueName) {
@@ -1627,6 +2139,117 @@
         return c;
       }
 
+      function createGiftSprite(hexColor) {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        g.fillStyle = hexColor || '#ef4444';
+        g.fillRect(14, 20, 36, 30);
+        g.fillStyle = '#fde68a';
+        g.fillRect(29, 20, 6, 30);
+        g.fillRect(14, 32, 36, 6);
+        g.beginPath();
+        g.arc(27, 17, 6, 0, Math.PI * 2);
+        g.arc(37, 17, 6, 0, Math.PI * 2);
+        g.fill();
+        return c;
+      }
+
+      function createCandySprite() {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        g.lineCap = 'round';
+        g.lineWidth = 8;
+        g.strokeStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(26, 52);
+        g.lineTo(26, 22);
+        g.arc(34, 22, 8, Math.PI, 0, false);
+        g.stroke();
+        g.strokeStyle = '#fb4b6b';
+        g.lineWidth = 4;
+        for (var y = 24; y <= 50; y += 9) {
+          g.beginPath();
+          g.moveTo(22, y);
+          g.lineTo(30, y - 4);
+          g.stroke();
+        }
+        return c;
+      }
+
+      function createBellSprite() {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var grad = g.createLinearGradient(16, 14, 48, 48);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(0.5, '#f59e0b');
+        grad.addColorStop(1, '#b45309');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.moveTo(32, 14);
+        g.quadraticCurveTo(46, 18, 48, 44);
+        g.lineTo(16, 44);
+        g.quadraticCurveTo(18, 18, 32, 14);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#fde68a';
+        g.beginPath();
+        g.arc(32, 47, 5, 0, Math.PI * 2);
+        g.fill();
+        return c;
+      }
+
+      function createFlakeSprite() {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        g.strokeStyle = '#e0f2fe';
+        g.lineWidth = 2.4;
+        g.lineCap = 'round';
+        for (var i = 0; i < 6; i++) {
+          var a = (i / 6) * Math.PI * 2;
+          var x2 = 32 + Math.cos(a) * 20;
+          var y2 = 32 + Math.sin(a) * 20;
+          g.beginPath();
+          g.moveTo(32, 32);
+          g.lineTo(x2, y2);
+          g.stroke();
+          var bx = 32 + Math.cos(a) * 12;
+          var by = 32 + Math.sin(a) * 12;
+          g.beginPath();
+          g.moveTo(bx, by);
+          g.lineTo(bx + Math.cos(a + 0.65) * 6, by + Math.sin(a + 0.65) * 6);
+          g.moveTo(bx, by);
+          g.lineTo(bx + Math.cos(a - 0.65) * 6, by + Math.sin(a - 0.65) * 6);
+          g.stroke();
+        }
+        return c;
+      }
+
+      function createPolaroidSprite(img) {
+        var c = document.createElement('canvas');
+        c.width = 80;
+        c.height = 94;
+        var g = c.getContext('2d');
+        g.fillStyle = '#f8fafc';
+        g.fillRect(4, 4, 72, 86);
+        g.fillStyle = '#0f172a';
+        g.fillRect(10, 10, 60, 60);
+        if (img && img.width && img.height) {
+          var side = Math.min(img.width, img.height);
+          var sx = (img.width - side) / 2;
+          var sy = (img.height - side) / 2;
+          g.drawImage(img, sx, sy, side, side, 10, 10, 60, 60);
+        }
+        return c;
+      }
+
       function hexToRgba(hex, alpha) {
         var clean = (hex || '#ffffff').replace('#', '');
         if (clean.length === 3) {
@@ -1658,6 +2281,18 @@
         this.lastPtr = { x: 0, y: 0 };
         this.sprites = {};
         this.activeThemeId = null;
+        this.bgConfig = { preset: 'night-forest', bright: 38, blur: 4, slideSec: 4.5, photos: [] };
+        this.projectedPolaroids = [];
+        this.onPolaroidClick = null;
+        this.bokehSpots = [];
+        for (var bk = 0; bk < 28; bk++) {
+          this.bokehSpots.push({
+            u: ((bk * 47) % 100) / 100,
+            v: 0.1 + ((bk * 31) % 60) / 100,
+            r: 16 + (bk % 5) * 11,
+            phase: bk * 0.8
+          });
+        }
         this.idleSnow = [];
         for (var i = 0; i < 260; i++) {
           this.idleSnow.push({
@@ -1694,8 +2329,12 @@
           sharpNeedle: createSharpDotSprite(theme.needle),
           sharpLight: createSharpDotSprite(theme.light),
           sharpWhite: createSharpDotSprite('#ffffff'),
+          candy: createCandySprite(),
+          bell: createBellSprite(),
+          flake: createFlakeSprite(),
           ornaments: {},
-          baubles: {}
+          baubles: {},
+          gifts: {}
         };
         var allColors = theme.ornaments.concat(['#ff4d6d', '#ffd166', '#4cc9f0', '#2ec4b6', '#c77dff', '#ff85a1']);
         for (var i = 0; i < allColors.length; i++) {
@@ -1703,6 +2342,7 @@
           if (!this.sprites.ornaments[c]) {
             this.sprites.ornaments[c] = createGlowSprite(c);
             this.sprites.baubles[c] = createBaubleSprite(c);
+            this.sprites.gifts[c] = createGiftSprite(c);
           }
         }
       };
@@ -1732,12 +2372,15 @@
         this.activePointerId = null;
         this.lastPtrTime = 0;
 
+        this.dragDist = 0;
+
         function startDrag(e) {
           if (self.activePointerId !== null) return;
           self.activePointerId = e.pointerId;
           self.cam.velYaw = 0;
           self.cam.velPitch = 0;
           self.dragging = true;
+          self.dragDist = 0;
           self.lastPtr.x = e.clientX;
           self.lastPtr.y = e.clientY;
           self.lastPtrTime = performance.now() / 1000;
@@ -1747,6 +2390,7 @@
           var now = performance.now() / 1000;
           var dx = e.clientX - self.lastPtr.x;
           var dy = e.clientY - self.lastPtr.y;
+          self.dragDist += Math.hypot(dx, dy);
           var dtPtr = now - self.lastPtrTime;
           self.lastPtr.x = e.clientX;
           self.lastPtr.y = e.clientY;
@@ -1762,6 +2406,15 @@
           if (e.pointerId !== self.activePointerId) return;
           var now = performance.now() / 1000;
           if (now - self.lastPtrTime > 0.08) self.cam.velYaw = 0;
+          if (self.dragDist < 8 && typeof self.onPolaroidClick === 'function' && self.projectedPolaroids.length) {
+            for (var p = self.projectedPolaroids.length - 1; p >= 0; p--) {
+              var item = self.projectedPolaroids[p];
+              if (Math.hypot(e.clientX - item.sx, e.clientY - item.sy) <= item.r * 1.35) {
+                self.onPolaroidClick(item.photoIndex);
+                break;
+              }
+            }
+          }
           self.dragging = false;
           self.activePointerId = null;
         }
@@ -1789,19 +2442,102 @@
         this.ctx.drawImage(sprite, sx - radiusPx, sy - radiusPx, radiusPx * 2, radiusPx * 2);
       };
 
+      SceneEngine.prototype.drawPhotoCover = function (img, w, h, alpha, zoomScale, blurPx) {
+        if (!img || !img.width || !img.height || alpha <= 0.01) return;
+        var ctx = this.ctx;
+        var scale = Math.max(w / img.width, h / img.height) * (zoomScale || 1.04);
+        var dw = img.width * scale;
+        var dh = img.height * scale;
+        var dx = (w - dw) * 0.5;
+        var dy = (h - dh) * 0.5;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (blurPx > 0 && 'filter' in ctx) {
+          ctx.filter = 'blur(' + blurPx + 'px)';
+        }
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+      };
+
       SceneEngine.prototype.drawBackdrop = function (theme, auroraAlpha, elapsed) {
         var ctx = this.ctx;
         var w = this.cam.width;
         var h = this.cam.height;
 
+        var presetId = (this.bgConfig && this.bgConfig.preset) || 'night-forest';
+        var preset = BG_PRESETS.find(function (b) { return b.id === presetId; }) || BG_PRESETS[0];
+
         var sky = ctx.createLinearGradient(0, 0, 0, h);
-        sky.addColorStop(0, '#020612');
-        sky.addColorStop(0.55, '#071126');
-        sky.addColorStop(1, '#040914');
+        sky.addColorStop(0, preset.top);
+        sky.addColorStop(0.55, preset.mid);
+        sky.addColorStop(1, preset.bottom);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
+
+        // 预设氛围背景细节（暖炉小屋 / 粉紫星云 / 冬夜散景）
+        if (presetId === 'warm-cabin') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          var fg = ctx.createRadialGradient(w * 0.5, h * 0.72, 10, w * 0.5, h * 0.72, Math.max(w, h) * 0.55);
+          fg.addColorStop(0, 'rgba(255, 145, 56, 0.24)');
+          fg.addColorStop(0.45, 'rgba(180, 68, 22, 0.12)');
+          fg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = fg;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        } else if (presetId === 'starry-nebula') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          var ng = ctx.createRadialGradient(w * 0.32, h * 0.35, 10, w * 0.32, h * 0.35, w * 0.45);
+          ng.addColorStop(0, 'rgba(232, 121, 249, 0.18)');
+          ng.addColorStop(0.5, 'rgba(99, 102, 241, 0.12)');
+          ng.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ng;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        } else if (presetId === 'city-bokeh' && this.sprites && this.sprites.light) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (var bk = 0; bk < this.bokehSpots.length; bk++) {
+            var sp = this.bokehSpots[bk];
+            var bAlpha = 0.08 + 0.05 * Math.sin(elapsed * 0.9 + sp.phase);
+            var bSpr = bk % 2 === 0 ? this.sprites.light : this.sprites.needle;
+            ctx.globalAlpha = bAlpha;
+            ctx.drawImage(bSpr, sp.u * w - sp.r, sp.v * h - sp.r, sp.r * 2, sp.r * 2);
+          }
+          ctx.restore();
+        }
+
+        // 背景照片轮播（Ken Burns + 交叉淡入淡出 + 暗角融合）
+        var photos = (this.bgConfig && this.bgConfig.photos) || [];
+        var readyPhotos = photos.filter(function (p) { return p && p.loaded && p.img; });
+        if (readyPhotos.length > 0) {
+          var slideSec = this.bgConfig.slideSec || 4.5;
+          var brightAlpha = Math.max(0.08, Math.min(0.85, (this.bgConfig.bright || 38) / 100));
+          var blurPx = this.bgConfig.blur || 0;
+          var totalIdx = Math.floor(elapsed / slideSec);
+          var frac = (elapsed % slideSec) / slideSec;
+          var curIdx = totalIdx % readyPhotos.length;
+          var nextIdx = (curIdx + 1) % readyPhotos.length;
+          var fadeU = frac > 0.78 ? (frac - 0.78) / 0.22 : 0;
+
+          this.drawPhotoCover(readyPhotos[curIdx].img, w, h, brightAlpha * (1 - fadeU), 1.02 + frac * 0.06, blurPx);
+          if (readyPhotos.length > 1 && fadeU > 0) {
+            this.drawPhotoCover(readyPhotos[nextIdx].img, w, h, brightAlpha * fadeU, 1.02, blurPx);
+          }
+
+          // 中央压暗遮罩：确保背景清晰的同时，3D 粒子树依然保持高对比度立体感
+          var vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.12, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          vig.addColorStop(0, 'rgba(3, 7, 18, 0.58)');
+          vig.addColorStop(0.6, 'rgba(3, 7, 18, 0.34)');
+          vig.addColorStop(1, 'rgba(3, 7, 18, 0.62)');
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, w, h);
+        }
 
         if (auroraAlpha > 0.01 && this.sprites && this.sprites.aurora) {
           ctx.save();
@@ -1823,7 +2559,7 @@
         }
 
         var horizonY = h * 0.68;
-        ctx.fillStyle = '#030814';
+        ctx.fillStyle = readyPhotos.length > 0 ? 'rgba(3, 8, 20, 0.34)' : '#030814';
         ctx.fillRect(0, horizonY, w, h - horizonY);
         for (var i = 0; i < this.pineSilhouettes.length; i++) {
           var pine = this.pineSilhouettes[i];
@@ -1962,15 +2698,62 @@
           }
         }
 
+        var beatBoost = 1 + ((state.beatEnergy || 0) * 0.24);
         if (isLitStage) {
+          this.projectedPolaroids = [];
           var orns = state.treeData.ornaments;
+          var photos = (this.bgConfig && this.bgConfig.photos) || [];
           for (var o = 0; o < orns.length; o++) {
             var orn = orns[o];
             if (orn.y < state.veilFrontY) continue;
             var pO = project3D(orn.x, orn.y, orn.z, this.cam);
             if (pO.visible) {
-              var pulse = 0.72 + 0.28 * Math.sin(t * 3.1 + orn.phase);
-              if (orn.isHeart) {
+              var pulse = Math.min(1, (0.72 + 0.28 * Math.sin(t * 3.1 + orn.phase)) * beatBoost);
+              var kind = orn.kind || 'bauble';
+              if (kind === 'polaroid' && orn.photoIndex >= 0 && photos[orn.photoIndex] && photos[orn.photoIndex].polaroidSprite) {
+                var pSpr = photos[orn.photoIndex].polaroidSprite;
+                var pw = orn.size * pO.scale * 0.048;
+                var ph = pw * 1.18;
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.94;
+                ctx.translate(pO.sx, pO.sy);
+                ctx.rotate(Math.sin(t * 1.6 + orn.phase) * 0.08);
+                ctx.drawImage(pSpr, -pw, -ph, pw * 2, ph * 2);
+                ctx.restore();
+                this.projectedPolaroids.push({ sx: pO.sx, sy: pO.sy, r: Math.max(12, pw), photoIndex: orn.photoIndex });
+              } else if (kind === 'gift') {
+                var gSpr = (this.sprites.gifts && this.sprites.gifts[orn.color]) || this.sprites.light;
+                ctx.globalCompositeOperation = 'source-over';
+                this.drawSprite(gSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.045, 0.95);
+              } else if (kind === 'candy') {
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.95;
+                ctx.translate(pO.sx, pO.sy);
+                ctx.rotate(Math.sin(t * 1.8 + orn.phase) * 0.22);
+                var cr = orn.size * pO.scale * 0.044;
+                ctx.drawImage(this.sprites.candy, -cr, -cr, cr * 2, cr * 2);
+                ctx.restore();
+              } else if (kind === 'bell') {
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.96;
+                ctx.translate(pO.sx, pO.sy);
+                ctx.rotate(Math.sin(t * 3.2 + orn.phase) * 0.24);
+                var br = orn.size * pO.scale * 0.043;
+                ctx.drawImage(this.sprites.bell, -br, -br, br * 2, br * 2);
+                ctx.restore();
+              } else if (kind === 'flake') {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 0.88 * pulse;
+                ctx.translate(pO.sx, pO.sy);
+                ctx.rotate(t * 0.5 + orn.phase);
+                var fr = orn.size * pO.scale * 0.044;
+                ctx.drawImage(this.sprites.flake, -fr, -fr, fr * 2, fr * 2);
+                ctx.restore();
+              } else if (orn.isHeart) {
                 var lobe = orn.size * pO.scale * 0.03;
                 this.drawSprite(this.sprites.love, pO.sx - lobe * 0.62, pO.sy - lobe * 0.2, lobe * 1.25, pulse * 0.72);
                 this.drawSprite(this.sprites.love, pO.sx + lobe * 0.62, pO.sy - lobe * 0.2, lobe * 1.25, pulse * 0.72);
@@ -2271,6 +3054,29 @@
       var greetingTimers = [];
       var toastTimer = null;
 
+      var customDrawer = document.getElementById('custom-drawer');
+      var photoThumbsEl = document.getElementById('photo-thumbs');
+      var inputBgUrls = document.getElementById('input-bg-urls');
+      var rangeBgBright = document.getElementById('range-bg-bright');
+      var valBgBright = document.getElementById('val-bg-bright');
+      var rangeBgBlur = document.getElementById('range-bg-blur');
+      var valBgBlur = document.getElementById('val-bg-blur');
+      var customAudioStatus = document.getElementById('custom-audio-status');
+      var lightboxEl = document.getElementById('photo-lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var lightboxCaption = document.getElementById('lightbox-caption');
+      var activeLightboxIndex = 0;
+
+      var customState = {
+        ornaments: ['bauble', 'gift', 'bell', 'polaroid'],
+        bgPreset: 'night-forest',
+        bgBright: 38,
+        bgBlur: 4,
+        musicId: 'jingle',
+        photos: [],
+        bgUrls: []
+      };
+
       function showToast(text) {
         toastEl.textContent = text;
         toastEl.classList.add('show');
@@ -2297,6 +3103,109 @@
         }, 1250));
       }
 
+      function syncDrawerUi() {
+        document.querySelectorAll('#ornament-chips .chip-toggle').forEach(function (btn) {
+          var key = btn.getAttribute('data-orn');
+          btn.classList.toggle('active', customState.ornaments.indexOf(key) !== -1);
+        });
+        document.querySelectorAll('#bg-preset-chips .chip-toggle').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-bg') === customState.bgPreset);
+        });
+        document.querySelectorAll('#music-chips .chip-toggle').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-music') === customState.musicId);
+        });
+        rangeBgBright.value = String(customState.bgBright);
+        valBgBright.textContent = customState.bgBright + '%';
+        rangeBgBlur.value = String(customState.bgBlur);
+        valBgBlur.textContent = customState.bgBlur + 'px';
+        inputBgUrls.value = customState.bgUrls.join('\n');
+        renderPhotoThumbs();
+      }
+
+      function renderPhotoThumbs() {
+        photoThumbsEl.innerHTML = '';
+        customState.photos.forEach(function (ph, idx) {
+          var wrap = document.createElement('div');
+          wrap.className = 'photo-thumb';
+          var im = document.createElement('img');
+          im.src = ph.src;
+          im.alt = ph.caption || '照片';
+          var rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.addEventListener('click', function () {
+            customState.photos.splice(idx, 1);
+            renderPhotoThumbs();
+            syncSceneBackground();
+          });
+          wrap.appendChild(im);
+          wrap.appendChild(rm);
+          photoThumbsEl.appendChild(wrap);
+        });
+      }
+
+      function syncSceneBackground() {
+        scene.bgConfig = {
+          preset: customState.bgPreset,
+          bright: customState.bgBright,
+          blur: customState.bgBlur,
+          slideSec: 4.5,
+          photos: customState.photos
+        };
+      }
+
+      function loadPhotoSource(src, caption, isLocal) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          if (!isLocal && src.indexOf('data:') !== 0) {
+            img.crossOrigin = 'anonymous';
+          }
+          img.onload = function () {
+            var sprite = null;
+            try { sprite = createPolaroidSprite(img); } catch (e) { sprite = null; }
+            resolve({ src: src, caption: caption || '', img: img, polaroidSprite: sprite, loaded: true, isLocal: !!isLocal });
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function compressLocalFile(file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var maxSide = 1200;
+              var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              var cw = Math.max(1, Math.round(img.width * scale));
+              var ch = Math.max(1, Math.round(img.height * scale));
+              var off = document.createElement('canvas');
+              off.width = cw;
+              off.height = ch;
+              off.getContext('2d').drawImage(img, 0, 0, cw, ch);
+              var dataUrl = off.toDataURL('image/jpeg', 0.78);
+              resolve({ dataUrl: dataUrl, name: (file.name || '').replace(/\.[^.]+$/, '') });
+            };
+            img.onerror = function () { resolve(null); };
+            img.src = ev.target.result;
+          };
+          reader.onerror = function () { resolve(null); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function openLightbox(photoIdx) {
+        if (!customState.photos.length) return;
+        activeLightboxIndex = ((photoIdx % customState.photos.length) + customState.photos.length) % customState.photos.length;
+        var item = customState.photos[activeLightboxIndex];
+        lightboxImg.src = item.src;
+        lightboxCaption.textContent = item.caption || ('回忆瞬间 #' + (activeLightboxIndex + 1));
+        lightboxEl.classList.add('open');
+      }
+
+      scene.onPolaroidClick = openLightbox;
+
       var director = new TimelineDirector({
         onCue: function (cueName, payload) {
           audio.playCue(cueName);
@@ -2307,13 +3216,25 @@
         }
       });
 
+      function buildCurrentProfile(name, msg) {
+        return buildProfile(name, msg, {
+          ornaments: customState.ornaments,
+          bgPreset: customState.bgPreset,
+          musicId: customState.musicId,
+          photoCount: customState.photos.length
+        });
+      }
+
       function launchShow(name, msg) {
         audio.unlock();
+        audio.setTrack(customState.musicId);
         audio.stop();
         clearGreeting();
         dragHint.classList.remove('visible');
         scene.resetCamera();
-        var profile = buildProfile(name, msg);
+        syncSceneBackground();
+
+        var profile = buildCurrentProfile(name, msg);
         currentProfile = profile;
         document.documentElement.style.setProperty('--accent', profile.theme.light);
         document.documentElement.style.setProperty('--aurora', profile.theme.aurora);
@@ -2324,6 +3245,177 @@
         introOverlay.classList.add('hidden');
         hudControls.classList.add('visible');
       }
+
+      // 定制面板事件绑定
+      document.getElementById('btn-open-custom-intro').addEventListener('click', function () {
+        customDrawer.classList.add('open');
+      });
+      document.getElementById('btn-customize').addEventListener('click', function () {
+        customDrawer.classList.add('open');
+      });
+      document.getElementById('btn-close-drawer').addEventListener('click', function () {
+        customDrawer.classList.remove('open');
+      });
+
+      document.querySelectorAll('#ornament-chips .chip-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-orn');
+          var idx = customState.ornaments.indexOf(key);
+          if (idx === -1) customState.ornaments.push(key);
+          else if (customState.ornaments.length > 1) customState.ornaments.splice(idx, 1);
+          syncDrawerUi();
+        });
+      });
+
+      document.querySelectorAll('#bg-preset-chips .chip-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          customState.bgPreset = btn.getAttribute('data-bg');
+          syncDrawerUi();
+          syncSceneBackground();
+        });
+      });
+
+      document.querySelectorAll('#music-chips .chip-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          customState.musicId = btn.getAttribute('data-music');
+          audio.unlock();
+          audio.setTrack(customState.musicId);
+          customAudioStatus.textContent = '当前使用内置曲目：' + btn.textContent;
+          if (!audio.muted && director.running && director.elapsed >= 3.0) {
+            audio.startMusicBoxLoop();
+          }
+          syncDrawerUi();
+        });
+      });
+
+      rangeBgBright.addEventListener('input', function () {
+        customState.bgBright = Number(rangeBgBright.value) || 38;
+        valBgBright.textContent = customState.bgBright + '%';
+        syncSceneBackground();
+      });
+
+      rangeBgBlur.addEventListener('input', function () {
+        customState.bgBlur = Number(rangeBgBlur.value) || 0;
+        valBgBlur.textContent = customState.bgBlur + 'px';
+        syncSceneBackground();
+      });
+
+      document.getElementById('input-photos').addEventListener('change', function (e) {
+        var files = Array.from(e.target.files || []).slice(0, 8);
+        if (!files.length) return;
+        Promise.all(files.map(compressLocalFile)).then(function (compressed) {
+          var valid = compressed.filter(Boolean);
+          return Promise.all(valid.map(function (c) { return loadPhotoSource(c.dataUrl, c.name, true); }));
+        }).then(function (loaded) {
+          loaded.filter(Boolean).forEach(function (item) { customState.photos.push(item); });
+          if (customState.ornaments.indexOf('polaroid') === -1) customState.ornaments.push('polaroid');
+          syncDrawerUi();
+          syncSceneBackground();
+          showToast('已加载 ' + loaded.filter(Boolean).length + ' 张照片，可开启轮播并挂上圣诞树');
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('input-audio').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var objUrl = URL.createObjectURL(file);
+        audio.unlock();
+        audio.setCustomAudio(objUrl);
+        customAudioStatus.textContent = '已载入本地音频：' + file.name;
+        if (!audio.muted && director.running) {
+          audio.startMusicBoxLoop();
+        }
+        showToast('已切换为本地音频：' + file.name);
+        e.target.value = '';
+      });
+
+      function applyUrlPhotosFromTextarea() {
+        var lines = inputBgUrls.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
+        customState.bgUrls = lines;
+        var locals = customState.photos.filter(function (p) { return p.isLocal; });
+        return Promise.all(lines.map(function (u, i) { return loadPhotoSource(u, '照片 #' + (i + 1), false); })).then(function (loaded) {
+          customState.photos = locals.concat(loaded.filter(Boolean));
+          renderPhotoThumbs();
+          syncSceneBackground();
+        });
+      }
+
+      document.getElementById('btn-apply-custom').addEventListener('click', function () {
+        applyUrlPhotosFromTextarea().then(function () {
+          customDrawer.classList.remove('open');
+          syncSceneBackground();
+          var nm = inputName.value.trim() || (currentProfile && currentProfile.name) || 'My Love';
+          var ms = inputMsg.value.trim();
+          if (director.running) {
+            var keepElapsed = director.elapsed;
+            currentProfile = buildCurrentProfile(nm, ms);
+            director.treeData = createTreeData(currentProfile, window.innerWidth < 768);
+            director.profile = currentProfile;
+            director.elapsed = keepElapsed;
+            if (!audio.muted && !audio.customAudioUrl && keepElapsed >= 3.0) {
+              audio.setTrack(customState.musicId);
+              audio.startMusicBoxLoop();
+            }
+            showToast('已实时更新树上挂饰、背景与音乐');
+          } else {
+            launchShow(nm, ms);
+          }
+        });
+      });
+
+      document.getElementById('btn-export-html').addEventListener('click', function () {
+        applyUrlPhotosFromTextarea().then(function () {
+          var nm = inputName.value.trim() || (currentProfile && currentProfile.name) || 'My Love';
+          var payload = {
+            name: nm,
+            msg: inputMsg.value.trim(),
+            ornaments: customState.ornaments,
+            bgPreset: customState.bgPreset,
+            bgBright: customState.bgBright,
+            bgBlur: customState.bgBlur,
+            musicId: customState.musicId,
+            photos: customState.photos.map(function (p) { return { src: p.src, caption: p.caption || '' }; })
+          };
+          var jsonStr = JSON.stringify(payload).replace(/<\/script/gi, '<\\/script');
+          var clone = document.documentElement.cloneNode(true);
+          var oldEmbed = clone.querySelector('#embedded-card-config');
+          if (oldEmbed) oldEmbed.remove();
+          var embedScript = document.createElement('script');
+          embedScript.id = 'embedded-card-config';
+          embedScript.type = 'application/json';
+          embedScript.textContent = jsonStr;
+          var bodyEl = clone.querySelector('body');
+          bodyEl.insertBefore(embedScript, bodyEl.firstChild);
+
+          // 复位 UI 覆盖层状态为干净初始态
+          var ov = clone.querySelector('#intro-overlay');
+          if (ov) ov.classList.remove('hidden');
+          var dr = clone.querySelector('#custom-drawer');
+          if (dr) dr.classList.remove('open');
+          var hud = clone.querySelector('#hud-controls');
+          if (hud) hud.classList.remove('visible');
+          var gl = clone.querySelector('#greeting-layer');
+          if (gl) gl.classList.remove('active', 'draw-main', 'draw-sub');
+
+          var htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
+          var blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = nm + '-专属圣诞树贺卡.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('已导出含照片的离线专属贺卡 HTML，可直接发给好友双击打开');
+        });
+      });
+
+      document.getElementById('btn-lb-prev').addEventListener('click', function () { openLightbox(activeLightboxIndex - 1); });
+      document.getElementById('btn-lb-next').addEventListener('click', function () { openLightbox(activeLightboxIndex + 1); });
+      document.getElementById('btn-lb-close').addEventListener('click', function () { lightboxEl.classList.remove('open'); });
+      lightboxEl.addEventListener('click', function (e) {
+        if (e.target === lightboxEl) lightboxEl.classList.remove('open');
+      });
 
       var pills = document.querySelectorAll('.pill-btn');
       pills.forEach(function (btn) {
@@ -2351,7 +3443,9 @@
 
       document.getElementById('btn-open-gift').addEventListener('click', function () {
         var params = parseShareParams(window.location.search);
-        launchShow(params.name || 'My Love', params.msg);
+        var nm = inputName.value.trim() || params.name || 'My Love';
+        var ms = inputMsg.value.trim() || params.msg;
+        launchShow(nm, ms);
       });
 
       document.getElementById('btn-switch-custom').addEventListener('click', function () {
@@ -2385,9 +3479,23 @@
 
       document.getElementById('btn-share').addEventListener('click', function () {
         if (!currentProfile) return;
-        var shareUrl = buildShareUrl(window.location.href, currentProfile.name, inputMsg.value.trim());
-        copyTextWithFallback(shareUrl).then(function (ok) {
-          showToast(ok ? '已复制专属链接，发给 TA 即可看到名字动画' : '复制受限，请手动复制浏览器地址栏链接');
+        applyUrlPhotosFromTextarea().then(function () {
+          var shareUrl = buildShareUrl(window.location.href, currentProfile.name, inputMsg.value.trim(), {
+            ornaments: customState.ornaments,
+            bgPreset: customState.bgPreset,
+            musicId: customState.musicId,
+            bgBright: customState.bgBright,
+            bgBlur: customState.bgBlur,
+            bgUrls: customState.bgUrls
+          });
+          copyTextWithFallback(shareUrl).then(function (ok) {
+            var hasLocalPhotos = customState.photos.some(function (p) { return p.isLocal; });
+            if (ok && hasLocalPhotos) {
+              showToast('链接已复制（本地照片需点「定制 -> 导出离线贺卡」发文件哦）');
+            } else {
+              showToast(ok ? '已复制专属定制链接，发给 TA 即可看到同款演出' : '复制受限，请手动复制浏览器地址栏链接');
+            }
+          });
         });
       });
 
@@ -2404,14 +3512,54 @@
         scene.resize();
       });
 
+      // 初始化：优先读取离线导出嵌入的配置，其次读取 URL 参数
+      var embeddedEl = document.getElementById('embedded-card-config');
       var initParams = parseShareParams(window.location.search);
-      if (initParams.name) {
+      if (embeddedEl && embeddedEl.textContent) {
+        try {
+          var emb = JSON.parse(embeddedEl.textContent);
+          if (emb.ornaments && emb.ornaments.length) customState.ornaments = emb.ornaments;
+          if (emb.bgPreset) customState.bgPreset = emb.bgPreset;
+          if (typeof emb.bgBright === 'number') customState.bgBright = emb.bgBright;
+          if (typeof emb.bgBlur === 'number') customState.bgBlur = emb.bgBlur;
+          if (emb.musicId) customState.musicId = emb.musicId;
+          if (emb.name) {
+            giftTitle.textContent = '为「' + emb.name + '」定制的圣诞树';
+            cardInput.style.display = 'none';
+            cardGift.style.display = 'block';
+            inputName.value = emb.name;
+            inputMsg.value = emb.msg || '';
+          }
+          if (emb.photos && emb.photos.length) {
+            Promise.all(emb.photos.map(function (p) { return loadPhotoSource(p.src, p.caption, true); })).then(function (loaded) {
+              customState.photos = loaded.filter(Boolean);
+              renderPhotoThumbs();
+              syncSceneBackground();
+            });
+          }
+        } catch (e) {}
+      } else if (initParams.name) {
+        if (initParams.ornaments.length) customState.ornaments = initParams.ornaments;
+        customState.bgPreset = initParams.bgPreset;
+        customState.bgBright = initParams.bgBright;
+        customState.bgBlur = initParams.bgBlur;
+        customState.musicId = initParams.musicId;
+        customState.bgUrls = initParams.bgUrls;
         giftTitle.textContent = '为「' + initParams.name + '」定制的圣诞树';
         cardInput.style.display = 'none';
         cardGift.style.display = 'block';
         inputName.value = initParams.name;
         inputMsg.value = initParams.msg;
+        if (initParams.bgUrls.length) {
+          Promise.all(initParams.bgUrls.map(function (u, i) { return loadPhotoSource(u, '回忆 #' + (i + 1), false); })).then(function (loaded) {
+            customState.photos = loaded.filter(Boolean);
+            renderPhotoThumbs();
+            syncSceneBackground();
+          });
+        }
       }
+      syncDrawerUi();
+      syncSceneBackground();
 
       var lastTs = performance.now();
       function frameLoop(now) {
@@ -2419,6 +3567,7 @@
         lastTs = now;
         if (director.running) {
           var state = director.update(dt);
+          state.beatEnergy = audio.getBeatEnergy(state.elapsed);
           scene.renderFrame(state, dt);
         } else {
           scene.renderIdle(dt, THEMES[0]);
