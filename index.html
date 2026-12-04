@@ -3128,36 +3128,96 @@
       };
 
       SceneEngine.prototype.drawGoldStar = function (t) {
-        var pS = project3D(0, TREE_CFG.height + 0.55, 0, this.cam);
+        var pS = project3D(0, TREE_CFG.height + 0.6, 0, this.cam);
         if (!pS.visible) return;
         var ctx = this.ctx;
-        var pulse = 0.92 + 0.08 * Math.sin(t * 3);
-        var R = 0.95 * pS.scale * pulse;
-        var appear = Math.min(1, (t - 12.8) / 0.5);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        this.drawSprite(this.sprites.veilGold, pS.sx, pS.sy, R * 3.2, 0.55 * appear);
-        this.drawSprite(this.sprites.glint, pS.sx, pS.sy, R * 3.6, 0.9 * appear);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = appear;
+        var pulse = 0.94 + 0.06 * Math.sin(t * 2.6);
+        var R = 1.05 * pS.scale * pulse;
+        var appear = Math.min(1, (t - 12.8) / 0.6);
+        var cx = pS.sx, cy = pS.sy;
         var verts = [];
         for (var i = 0; i < 10; i++) {
           var a = -Math.PI / 2 + (i * Math.PI) / 5;
-          var rad = i % 2 === 0 ? R : R * 0.44;
-          verts.push({ x: pS.sx + Math.cos(a) * rad, y: pS.sy + Math.sin(a) * rad });
+          var rad = i % 2 === 0 ? R : R * 0.42;
+          verts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
         }
+        function outline() {
+          ctx.beginPath();
+          ctx.moveTo(verts[0].x, verts[0].y);
+          for (var k = 1; k < 10; k++) ctx.lineTo(verts[k].x, verts[k].y);
+          ctx.closePath();
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineJoin = 'miter';
+        ctx.lineCap = 'round';
+
+        // 放射状光芒
+        ctx.globalAlpha = 0.35 * appear;
+        ctx.strokeStyle = '#ffb347';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var r = 0; r < 16; r++) {
+          var ra = (r / 16) * Math.PI * 2 + 0.1;
+          var len = R * (r % 2 === 0 ? 2.4 : 1.6) * (0.85 + 0.15 * Math.sin(t * 1.3 + r));
+          ctx.moveTo(cx + Math.cos(ra) * R * 0.5, cy + Math.sin(ra) * R * 0.5);
+          ctx.lineTo(cx + Math.cos(ra) * len, cy + Math.sin(ra) * len);
+        }
+        ctx.stroke();
+        this.drawSprite(this.sprites.veilGold, cx, cy, R * 2.6, 0.35 * appear);
+
+        // 玻璃面：极淡的半透明切面，保持镂空通透
         for (var f = 0; f < 10; f++) {
           var v0 = verts[f], v1 = verts[(f + 1) % 10];
-          ctx.fillStyle = f % 2 === 0 ? '#ffe9a8' : '#d9a334';
+          ctx.globalAlpha = (f % 2 === 0 ? 0.14 : 0.06) * appear;
+          ctx.fillStyle = '#ffcf7a';
           ctx.beginPath();
-          ctx.moveTo(pS.sx, pS.sy);
+          ctx.moveTo(cx, cy);
           ctx.lineTo(v0.x, v0.y);
           ctx.lineTo(v1.x, v1.y);
           ctx.closePath();
           ctx.fill();
         }
-        ctx.globalCompositeOperation = 'lighter';
-        this.drawSprite(this.sprites.white, pS.sx, pS.sy, R * 0.55, 0.85 * appear);
+
+        // 棱线：从中心连到每个尖角和凹角
+        ctx.globalAlpha = 0.75 * appear;
+        ctx.strokeStyle = '#ffd98c';
+        ctx.lineWidth = Math.max(0.8, R * 0.018);
+        ctx.beginPath();
+        for (var e = 0; e < 10; e++) {
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(verts[e].x, verts[e].y);
+        }
+        ctx.stroke();
+
+        // 发光金边：外层柔光、中层金色、内层亮白
+        var edgePasses = [
+          { w: R * 0.2, c: '#ff8c1a', a: 0.22 },
+          { w: R * 0.09, c: '#ffb347', a: 0.6 },
+          { w: Math.max(1.2, R * 0.03), c: '#ffe2a6', a: 0.95 }
+        ];
+        for (var ep = 0; ep < edgePasses.length; ep++) {
+          ctx.globalAlpha = edgePasses[ep].a * appear;
+          ctx.strokeStyle = edgePasses[ep].c;
+          ctx.lineWidth = edgePasses[ep].w;
+          outline();
+          ctx.stroke();
+        }
+
+        // 星尖和内部的闪光
+        for (var tip = 0; tip < 10; tip += 2) {
+          var tw = 0.6 + 0.4 * Math.sin(t * 3.1 + tip);
+          this.drawSprite(this.sprites.sharpWhite, verts[tip].x, verts[tip].y, R * 0.12, tw * appear);
+        }
+        for (var sp = 0; sp < 9; sp++) {
+          var sa = sp * 2.39996;
+          var sr = R * (0.15 + 0.3 * hash01(sp + 3));
+          var flick = Math.max(0, Math.sin(t * 4.3 + sp * 1.9));
+          this.drawSprite(this.sprites.sharpWhite, cx + Math.cos(sa) * sr, cy + Math.sin(sa) * sr, R * 0.06, flick * 0.9 * appear);
+        }
+        this.drawSprite(this.sprites.veilGold, cx, cy, R * 0.3, 0.7 * appear);
+        this.drawSprite(this.sprites.sharpWhite, cx, cy, R * 0.1, 0.9 * appear);
         ctx.restore();
       };
 
