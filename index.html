@@ -1351,12 +1351,13 @@
         });
       }
 
-      var rayCount = profile.traits.star ? 8 : (profile.traits.snow ? 6 : 4);
+      var rayCount = profile.traits.star ? 8 : (profile.traits.snow ? 12 : 8);
+      var shortRatio = profile.traits.snow && !profile.traits.star ? 0.55 : 0.62;
       var starPoints = new Array(rayCount);
       var starY = TREE_CFG.height + 0.42;
       for (var s = 0; s < rayCount; s++) {
-        var angle = (s / rayCount) * Math.PI * 2;
-        var lengthRatio = s % 2 === 0 ? 1 : 0.62;
+        var angle = -Math.PI / 2 + (s / rayCount) * Math.PI * 2;
+        var lengthRatio = s % 2 === 0 ? 1 : shortRatio;
         starPoints[s] = {
           angle: angle,
           lengthRatio: lengthRatio,
@@ -4168,35 +4169,8 @@
               ctx.restore();
             }
 
-            if (hasSnowTrait) {
-              var iceLen = starS * 1.0 * starPulse;
-              ctx.save();
-              ctx.translate(starProj.sx, starProj.sy);
-              ctx.globalAlpha = 1;
-              ctx.strokeStyle = 'rgba(255, 214, 140, 0.95)';
-              ctx.lineWidth = Math.max(1.6, starS * 0.055);
-              for (var ir = 0; ir < 6; ir++) {
-                var ia = (ir / 6) * Math.PI * 2;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(Math.cos(ia) * iceLen, Math.sin(ia) * iceLen);
-                ctx.stroke();
-                var bx = Math.cos(ia) * iceLen * 0.62;
-                var by = Math.sin(ia) * iceLen * 0.62;
-                var branch = iceLen * 0.18;
-                var spread = Math.PI / 5;
-                ctx.beginPath();
-                ctx.moveTo(bx, by);
-                ctx.lineTo(bx + Math.cos(ia + spread) * branch, by + Math.sin(ia + spread) * branch);
-                ctx.moveTo(bx, by);
-                ctx.lineTo(bx + Math.cos(ia - spread) * branch, by + Math.sin(ia - spread) * branch);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            if (!hasStarTrait && !hasSnowTrait) {
-              var rays = starRays ? starRays.length : 4;
+            if (!hasStarTrait) {
+              var rays = starRays ? starRays.length : 8;
               var baseLen = starS * 1.0 * starPulse;
               ctx.save();
               ctx.translate(starProj.sx, starProj.sy);
