@@ -639,7 +639,7 @@
   </div>
 
   <div id="hud-controls">
-    <button class="hud-btn" id="btn-style-toggle" type="button">🌿 素雅模式</button>
+    <button class="hud-btn" id="btn-style-toggle" type="button">🎨 风格：缤纷</button>
     <button class="hud-btn" id="btn-customize" type="button">🎨 定制</button>
     <button class="hud-btn" id="btn-replay" type="button">↻ 重播</button>
     <button class="hud-btn" id="btn-change-name" type="button">✎ 换个名字</button>
@@ -691,8 +691,9 @@
       <div class="chip-grid" id="style-chips">
         <button class="chip-toggle active" type="button" data-style="vivid">🎆 缤纷多彩</button>
         <button class="chip-toggle" type="button" data-style="elegant">🌿 素雅冰蓝</button>
+        <button class="chip-toggle" type="button" data-style="forest">🌲 森林金辉</button>
       </div>
-      <p class="helper-note">素雅模式：冰蓝针叶 + 暖金灯串 + 银白玻璃球，烟花只用白、金、银三色，更接近参考视频的质感。</p>
+      <p class="helper-note">素雅：冰蓝针叶 + 暖金灯串 + 银白玻璃球。森林金辉：翠绿松枝 + 满树金光 + 红缎带、礼盒、铃铛、拍立得照片和镜面倒影。</p>
     </div>
 
     <div class="drawer-section">
@@ -829,7 +830,7 @@
         bgBright: isFinite(brightNum) && params.has('bgBright') ? Math.max(10, Math.min(100, brightNum)) : 85,
         bgBlur: isFinite(blurNum) && params.has('bgBlur') ? Math.max(0, Math.min(16, blurNum)) : 0,
         bgUrls: bgUrls,
-        style: params.get('style') === 'elegant' ? 'elegant' : 'vivid'
+        style: STYLE_IDS.indexOf(params.get('style')) !== -1 ? params.get('style') : 'vivid'
       };
     }
 
@@ -858,8 +859,8 @@
         if (typeof options.bgBlur === 'number' && options.bgBlur !== 0) {
           url.searchParams.set('bgBlur', String(options.bgBlur));
         }
-        if (options.style === 'elegant') {
-          url.searchParams.set('style', 'elegant');
+        if (options.style && options.style !== 'vivid' && STYLE_IDS.indexOf(options.style) !== -1) {
+          url.searchParams.set('style', options.style);
         }
         if (options.bgUrls && options.bgUrls.length) {
           url.searchParams.set('bgUrls', options.bgUrls.slice(0, 8).join('|'));
@@ -950,6 +951,16 @@
       ornaments: ['#eef3fb', '#c9d6ea', '#ffe2b0', '#b4c6e2']
     };
 
+    var FOREST_THEME = {
+      id: 'forest-gold',
+      label: '森林金辉',
+      needle: '#2fbf71',
+      light: '#ffd27a',
+      aurora: '#1f8f5a',
+      ornaments: ['#a3162b', '#c9a227', '#7a0f1f', '#e0b04a']
+    };
+    var STYLE_IDS = ['vivid', 'elegant', 'forest'];
+
     function hashStringFNV1a(str) {
       var hash = 0x811c9dc5;
       for (var i = 0; i < str.length; i++) {
@@ -1003,14 +1014,15 @@
       var bgPreset = BG_PRESETS.some(function (b) { return b.id === opts.bgPreset; }) ? opts.bgPreset : 'night-forest';
       var musicId = MUSIC_TRACKS.some(function (m) { return m.id === opts.musicId; }) ? opts.musicId : 'jingle';
       var photoCount = Math.max(0, Number(opts.photoCount) || 0);
-      var style = opts.style === 'elegant' ? 'elegant' : 'vivid';
+      var style = STYLE_IDS.indexOf(opts.style) !== -1 ? opts.style : 'vivid';
 
       return {
         name: clean,
         themeIndex: themeIndex,
-        theme: style === 'elegant' ? ELEGANT_THEME : theme,
+        theme: style === 'elegant' ? ELEGANT_THEME : (style === 'forest' ? FOREST_THEME : theme),
         style: style,
         elegant: style === 'elegant',
+        forest: style === 'forest',
         traits: traits,
         subtitle: msg,
         ornamentTypes: ornamentTypes,
@@ -1150,6 +1162,8 @@
       var rand = seededRand(hashStringFNV1a(profile.name) ^ 0x5bd1e995);
       var needles = new Array(needleCount);
       var elegant = !!profile.elegant;
+      var forest = !!profile.forest;
+      var reachScale = forest ? 1.12 : 1;
 
       // 一层层下垂的松枝：枝条从树干伸出，先微微上扬，末端向下垂
       var boughTiers = isMobile ? 13 : 17;
@@ -1163,7 +1177,7 @@
           var bough = {
             u: bu,
             baseY: canopyY(bu) + 0.15,
-            reach: tierReach * (0.85 + rand() * 0.25),
+            reach: tierReach * reachScale * (0.85 + rand() * 0.25),
             angle: (bk / perTier) * Math.PI * 2 + bt * 0.7 + (rand() - 0.5) * 0.25,
             lift: 0.1 + rand() * 0.08,
             droop: 0.28 + rand() * 0.12
@@ -1190,9 +1204,9 @@
         var u, nx, ny, nz, f;
         if (rand() < 0.86) {
           var bg = pickBough();
-          f = Math.sqrt(rand());
+          f = Math.sqrt(rand()) * (forest ? 1.1 : 1);
           var bp0 = boughAt(bg, f);
-          var spread = 0.05 + 0.22 * f;
+          var spread = 0.05 + (forest ? 0.3 : 0.22) * f;
           var lateral = (rand() - 0.5) * 2 * spread;
           var ang = bg.angle + lateral / Math.max(0.3, bp0.r);
           var rr = bp0.r + (rand() - 0.5) * 0.12;
@@ -1214,18 +1228,18 @@
         var from = orbPath(orbIdx, u);
 
         var roleRoll = rand();
-        var goldChance = profile.traits.gold ? 0.3 : 0.14;
-        var isGoldTip = roleRoll < goldChance && f > 0.45;
+        var goldChance = forest ? 0.3 : (profile.traits.gold ? 0.3 : 0.14);
+        var isGoldTip = roleRoll < goldChance && f > (forest ? 0.3 : 0.45);
         var tone = 'needle';
         var gemColor = null;
         if (isGoldTip) {
           tone = 'light';
-        } else if (!elegant && roleRoll > 0.955) {
+        } else if (!elegant && !forest && roleRoll > 0.955) {
           tone = 'gem';
           gemColor = FESTIVE_BULB_COLORS[i % FESTIVE_BULB_COLORS.length];
-        } else if (f > 0.8 && rand() < (elegant ? 0.55 : 0.4)) {
+        } else if (!forest && f > 0.8 && rand() < (elegant ? 0.55 : 0.4)) {
           tone = 'frost';
-        } else if (rand() < (elegant ? 0.1 : 0.24)) {
+        } else if (rand() < (forest ? 0.35 : (elegant ? 0.1 : 0.24))) {
           tone = 'aurora';
         }
 
@@ -1246,15 +1260,18 @@
         };
       }
 
-      var ornamentCount = Math.round((isMobile ? 88 : 148) * (elegant ? 0.6 : 1));
+      var ornamentCount = forest ? (isMobile ? 12 : 18) : Math.round((isMobile ? 88 : 148) * (elegant ? 0.6 : 1));
       var ornamentPalette = elegant ? profile.theme.ornaments.slice() : profile.theme.ornaments.concat(FESTIVE_BULB_COLORS);
       var allowedKinds = (profile.ornamentTypes && profile.ornamentTypes.length) ? profile.ornamentTypes.slice() : ['bauble'];
       if (elegant) {
         allowedKinds = allowedKinds.filter(function (k) { return k === 'bauble' || k === 'polaroid' || k === 'flake'; });
         if (allowedKinds.indexOf('bauble') === -1) allowedKinds.unshift('bauble');
       }
+      if (forest) {
+        allowedKinds = ['gift', 'bell', 'bell', 'polaroid', 'gift', 'bell'];
+      }
       var photoCount = profile.photoCount || 0;
-      if (photoCount === 0) {
+      if (photoCount === 0 && !forest) {
         allowedKinds = allowedKinds.filter(function (k) { return k !== 'polaroid'; });
         if (!allowedKinds.length) allowedKinds = ['bauble'];
       }
@@ -1263,7 +1280,19 @@
       var ornaments = [];
       var polaroidSeq = 0;
       for (var j = 0; j < ornamentCount; j++) {
-        var ob = pickBough();
+        var ob;
+        if (forest) {
+          var targetU = 0.12 + (ornamentCount > 1 ? j / (ornamentCount - 1) : 0.5) * 0.74;
+          var targetA = j * 2.39996;
+          var bestScore = Infinity;
+          for (var obi = 0; obi < boughs.length; obi++) {
+            var da = Math.atan2(Math.sin(boughs[obi].angle - targetA), Math.cos(boughs[obi].angle - targetA));
+            var score = Math.abs(boughs[obi].u - targetU) * 6 + Math.abs(da);
+            if (score < bestScore) { bestScore = score; ob = boughs[obi]; }
+          }
+        } else {
+          ob = pickBough();
+        }
         var of = 0.62 + rand() * 0.33;
         var obp = boughAt(ob, of);
         var ou = ob.u;
@@ -1278,6 +1307,9 @@
         if (kind === 'polaroid' && photoCount > 0) {
           photoIndex = polaroidSeq % photoCount;
           polaroidSeq++;
+        } else if (kind === 'polaroid') {
+          photoIndex = -2 - (polaroidSeq % 3);
+          polaroidSeq++;
         }
         ornaments.push({
           x: orad * Math.cos(oang),
@@ -1286,9 +1318,9 @@
           u: ou,
           kind: kind,
           photoIndex: photoIndex,
-          color: ornamentPalette[j % ornamentPalette.length],
+          color: forest && kind === 'gift' ? (j % 2 === 0 ? '#a3162b' : '#7a0f1f') : ornamentPalette[j % ornamentPalette.length],
           phase: rand() * Math.PI * 2,
-          size: kind === 'polaroid' ? (5.2 + rand() * 1.4) : (3.2 + rand() * 2.4),
+          size: (kind === 'polaroid' ? (5.2 + rand() * 1.4) : (3.2 + rand() * 2.4)) * (forest ? 1.7 : 1),
           isHeart: profile.traits.love && kind === 'bauble' && (j % 4 === 0)
         });
       }
@@ -2496,7 +2528,58 @@
           var sy = (img.height - side) / 2;
           g.drawImage(img, sx, sy, side, side, 10, 10, 60, 60);
         }
+        g.fillStyle = '#c89b5e';
+        g.fillRect(35, 0, 10, 13);
+        g.fillStyle = '#8a6438';
+        g.fillRect(35, 6, 10, 2);
         return c;
+      }
+
+      function createGlintSprite() {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var core = g.createRadialGradient(32, 32, 0, 32, 32, 10);
+        core.addColorStop(0, '#ffffff');
+        core.addColorStop(1, 'rgba(255, 220, 140, 0)');
+        g.fillStyle = core;
+        g.fillRect(0, 0, 64, 64);
+        var hz = g.createLinearGradient(0, 32, 64, 32);
+        hz.addColorStop(0, 'rgba(255, 220, 140, 0)');
+        hz.addColorStop(0.5, 'rgba(255, 248, 225, 1)');
+        hz.addColorStop(1, 'rgba(255, 220, 140, 0)');
+        g.fillStyle = hz;
+        g.fillRect(0, 31, 64, 2);
+        var vt = g.createLinearGradient(32, 0, 32, 64);
+        vt.addColorStop(0, 'rgba(255, 220, 140, 0)');
+        vt.addColorStop(0.5, 'rgba(255, 248, 225, 1)');
+        vt.addColorStop(1, 'rgba(255, 220, 140, 0)');
+        g.fillStyle = vt;
+        g.fillRect(31, 0, 2, 64);
+        return c;
+      }
+
+      function createSceneSprite(top, bottom, emoji) {
+        var c = document.createElement('canvas');
+        c.width = 120;
+        c.height = 120;
+        var g = c.getContext('2d');
+        var bg = g.createLinearGradient(0, 0, 0, 120);
+        bg.addColorStop(0, top);
+        bg.addColorStop(1, bottom);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 120, 120);
+        var warm = g.createRadialGradient(60, 70, 4, 60, 70, 70);
+        warm.addColorStop(0, 'rgba(255, 190, 110, 0.55)');
+        warm.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = warm;
+        g.fillRect(0, 0, 120, 120);
+        g.font = '58px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(emoji, 60, 66);
+        return createPolaroidSprite(c);
       }
 
       function hexToRgba(hex, alpha) {
@@ -2579,6 +2662,12 @@
           sharpLight: createSharpDotSprite(theme.light),
           sharpWhite: createSharpDotSprite('#ffffff'),
           veilGold: createGlowSprite('#ffd9a0'),
+          glint: createGlintSprite(),
+          scenes: theme.id === 'forest-gold' ? [
+            createSceneSprite('#1e2a4a', '#3b2a1a', '🏡'),
+            createSceneSprite('#4a2a18', '#2a160c', '☕'),
+            createSceneSprite('#3a1a0c', '#1a0c06', '🔥')
+          ] : [],
           veilSpark: createSparkSprite('#ffc47a'),
           haze: createHazeSprite(theme.needle),
           candy: createCandySprite(),
@@ -2890,13 +2979,147 @@
         }
       };
 
+      function ribbonPoint(u) {
+        var r = TREE_CFG.radius * (1 - u * 0.94) * 1.12 + 0.22;
+        var a = u * Math.PI * 2 * 2.6 + 0.6;
+        return { x: r * Math.cos(a), y: canopyY(u) - 0.05, z: r * Math.sin(a) };
+      }
+
+      SceneEngine.prototype.drawSatinRibbon = function (t, pass) {
+        if (t < 9.0) return;
+        var reveal = Math.min(1, (t - 9.0) / 3.85);
+        var ctx = this.ctx;
+        var steps = 150;
+        var uStart = 0.03, uEnd = 0.95;
+        var uMax = uStart + (uEnd - uStart) * reveal;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        var prev = null;
+        for (var i = 0; i <= steps; i++) {
+          var u = uStart + (uEnd - uStart) * (i / steps);
+          if (u > uMax) break;
+          var c = ribbonPoint(u);
+          var twist = Math.cos(u * Math.PI * 9 + 0.4);
+          var hw = 0.13 * (0.3 + 0.7 * Math.abs(twist));
+          var pT = project3D(c.x, c.y + hw, c.z, this.cam);
+          var pB = project3D(c.x, c.y - hw, c.z, this.cam);
+          if (!pT.visible || !pB.visible) { prev = null; continue; }
+          var cur = { t: pT, b: pB, depth: (pT.depth + pB.depth) * 0.5, shade: Math.abs(twist) };
+          if (prev) {
+            var front = (prev.depth + cur.depth) * 0.5 < this.cam.dist;
+            if ((pass === 'front') === front) {
+              var sh = (prev.shade + cur.shade) * 0.5;
+              var rr = Math.round(80 + sh * (front ? 110 : 50));
+              var gg = Math.round(6 + sh * (front ? 22 : 8));
+              var bb = Math.round(16 + sh * (front ? 26 : 10));
+              ctx.globalAlpha = front ? 0.88 : 0.6;
+              ctx.fillStyle = 'rgb(' + rr + ',' + gg + ',' + bb + ')';
+              ctx.beginPath();
+              ctx.moveTo(prev.t.sx, prev.t.sy);
+              ctx.lineTo(cur.t.sx, cur.t.sy);
+              ctx.lineTo(cur.b.sx, cur.b.sy);
+              ctx.lineTo(prev.b.sx, prev.b.sy);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+          prev = cur;
+        }
+        ctx.restore();
+        if (pass === 'front' && reveal < 1) {
+          var head = ribbonPoint(uMax);
+          var pHd = project3D(head.x, head.y, head.z, this.cam);
+          if (pHd.visible) {
+            this.drawSprite(this.sprites.veilGold, pHd.sx, pHd.sy, 16 * pHd.scale * 0.048, 0.8);
+            this.drawSprite(this.sprites.white, pHd.sx, pHd.sy, 5 * pHd.scale * 0.048, 1);
+          }
+        }
+      };
+
+      SceneEngine.prototype.drawGoldStar = function (t) {
+        var pS = project3D(0, TREE_CFG.height + 0.55, 0, this.cam);
+        if (!pS.visible) return;
+        var ctx = this.ctx;
+        var pulse = 0.92 + 0.08 * Math.sin(t * 3);
+        var R = 0.95 * pS.scale * pulse;
+        var appear = Math.min(1, (t - 12.8) / 0.5);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        this.drawSprite(this.sprites.veilGold, pS.sx, pS.sy, R * 3.2, 0.55 * appear);
+        this.drawSprite(this.sprites.glint, pS.sx, pS.sy, R * 3.6, 0.9 * appear);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = appear;
+        var verts = [];
+        for (var i = 0; i < 10; i++) {
+          var a = -Math.PI / 2 + (i * Math.PI) / 5;
+          var rad = i % 2 === 0 ? R : R * 0.44;
+          verts.push({ x: pS.sx + Math.cos(a) * rad, y: pS.sy + Math.sin(a) * rad });
+        }
+        for (var f = 0; f < 10; f++) {
+          var v0 = verts[f], v1 = verts[(f + 1) % 10];
+          ctx.fillStyle = f % 2 === 0 ? '#ffe9a8' : '#d9a334';
+          ctx.beginPath();
+          ctx.moveTo(pS.sx, pS.sy);
+          ctx.lineTo(v0.x, v0.y);
+          ctx.lineTo(v1.x, v1.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        this.drawSprite(this.sprites.white, pS.sx, pS.sy, R * 0.55, 0.85 * appear);
+        ctx.restore();
+      };
+
+      SceneEngine.prototype.drawFloorReflection = function () {
+        var g0 = project3D(0, 0, 0, this.cam);
+        if (!g0.visible) return;
+        var ctx = this.ctx;
+        var dpr = this.dpr;
+        var w = this.cam.width;
+        var h = this.cam.height;
+        var gy = g0.sy;
+        var srcH = Math.min(gy, h * 0.6);
+        var dstH = Math.min(h - gy, srcH * 0.5);
+        if (dstH < 6 || srcH < 6) return;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.3;
+        ctx.translate(0, gy * dpr);
+        ctx.scale(1, -dstH / srcH);
+        ctx.drawImage(this.canvas, 0, (gy - srcH) * dpr, w * dpr, srcH * dpr, 0, -srcH * dpr, w * dpr, srcH * dpr);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        var fade = ctx.createLinearGradient(0, gy, 0, gy + dstH);
+        fade.addColorStop(0, 'rgba(3, 10, 12, 0.05)');
+        fade.addColorStop(1, 'rgba(3, 10, 12, 0.85)');
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, gy, w, h - gy);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(g0.sx, gy);
+        ctx.scale(1, 0.22);
+        var glow = ctx.createRadialGradient(0, 0, 0, 0, 0, g0.scale * 4.5);
+        glow.addColorStop(0, 'rgba(255, 205, 110, 0.55)');
+        glow.addColorStop(0.4, 'rgba(255, 170, 70, 0.18)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, g0.scale * 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
       var SKY_SHOW_START = 13.4;
       var SKY_SHOW_GAP = 0.7;
       var SKY_LAUNCH = 0.6;
       var VIVID_FW_COLORS = ['#ffd166', '#ff6b8b', '#7dd3fc', '#c4b5fd', '#ffffff', '#ffb86b'];
       var ELEGANT_FW_COLORS = ['#fff3d6', '#ffd9a0', '#e5edf7'];
+      var FOREST_FW_COLORS = ['#ffd27a', '#fff3d6', '#ff5a6e', '#ffb347'];
 
-      SceneEngine.prototype.drawSkyShow = function (t, elegant) {
+      SceneEngine.prototype.drawSkyShow = function (t, style) {
+        var elegant = style === 'elegant' || style === true;
         if (t < SKY_SHOW_START) return;
         var ctx = this.ctx;
         var cam = this.cam;
@@ -2904,7 +3127,7 @@
         function projSky(x, y, z) {
           return project3D(x * cyw - z * syw, y, x * syw + z * cyw, cam);
         }
-        var palette = elegant ? ELEGANT_FW_COLORS : VIVID_FW_COLORS;
+        var palette = style === 'forest' ? FOREST_FW_COLORS : (elegant ? ELEGANT_FW_COLORS : VIVID_FW_COLORS);
         var maxLife = 3.6 + SKY_LAUNCH;
         var first = Math.max(0, Math.floor((t - maxLife - SKY_SHOW_START) / SKY_SHOW_GAP));
         var last = Math.floor((t - SKY_SHOW_START) / SKY_SHOW_GAP);
@@ -3131,6 +3354,9 @@
             }
           }
         }
+        if (state.profile.forest) {
+          this.drawSatinRibbon(t, 'back');
+        }
         ctx.globalCompositeOperation = 'lighter';
 
         // 针叶：从光球尾迹中飘出，缓缓落到枝头；光幕经过时柔和地渐亮
@@ -3156,13 +3382,13 @@
           var lf = litAt(nd.y);
           var twinkle = 0.86 + 0.14 * Math.sin(t * 2.2 + nd.phase);
           var dimA = (0.08 + 0.14 * flyE) * (flyU < 1 ? (0.6 + 0.4 * Math.sin(flyU * Math.PI)) + 0.4 * flyU : 1);
-          var baseSize = nd.size * pN.scale * (0.03 + 0.01 * lf);
+          var baseSize = nd.size * pN.scale * (0.03 + 0.01 * lf) * (state.profile.forest ? 1.15 : 1);
           if (lf < 0.98) {
             this.drawSprite(this.sprites.needle, pN.sx, pN.sy, baseSize, dimA * (1 - lf));
           }
           if (lf > 0.02) {
             var spr = this.sprites.needle;
-            var toneA = 0.72;
+            var toneA = state.profile.forest ? 0.9 : 0.72;
             if (nd.isGoldTip) {
               spr = goldTrait ? this.sprites.gold : this.sprites.light;
             } else if (nd.tone === 'gem' && nd.gemColor && this.sprites.ornaments[nd.gemColor]) {
@@ -3176,6 +3402,10 @@
               toneA = 0.6;
             }
             this.drawSprite(spr, pN.sx, pN.sy, baseSize, toneA * twinkle * lf);
+            if (state.profile.forest && nd.isGoldTip && n % 9 === 0) {
+              var gl = Math.max(0, Math.sin(t * 1.7 + nd.phase * 3));
+              if (gl > 0.55) this.drawSprite(this.sprites.glint, pN.sx, pN.sy, baseSize * 4.2, (gl - 0.55) * 2 * lf);
+            }
           }
         }
 
@@ -3216,7 +3446,31 @@
               this.alphaMul = oLit;
               var pulse = Math.min(1, (0.8 + 0.2 * Math.sin(t * 2.4 + orn.phase)) * beatBoost);
               var kind = orn.kind || 'bauble';
-              if (kind === 'polaroid' && orn.photoIndex >= 0 && photos[orn.photoIndex] && photos[orn.photoIndex].polaroidSprite) {
+              if (state.profile.forest && (kind === 'bell' || kind === 'polaroid')) {
+                var strLen = orn.size * pO.scale * (kind === 'polaroid' ? 0.075 : 0.06);
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.75 * oLit;
+                ctx.strokeStyle = kind === 'bell' ? '#d9a334' : '#8a6438';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pO.sx, pO.sy - strLen * 0.55);
+                ctx.lineTo(pO.sx, pO.sy - strLen * 1.6);
+                ctx.stroke();
+                ctx.restore();
+              }
+              var placeholderSpr = (kind === 'polaroid' && orn.photoIndex <= -2 && this.sprites.scenes && this.sprites.scenes.length)
+                ? this.sprites.scenes[(-orn.photoIndex - 2) % this.sprites.scenes.length] : null;
+              if (placeholderSpr) {
+                var qw = orn.size * pO.scale * 0.048;
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.96;
+                ctx.translate(pO.sx, pO.sy);
+                ctx.rotate(Math.sin(t * 1.4 + orn.phase) * 0.07);
+                ctx.drawImage(placeholderSpr, -qw, -qw * 1.18, qw * 2, qw * 2.36);
+                ctx.restore();
+              } else if (kind === 'polaroid' && orn.photoIndex >= 0 && photos[orn.photoIndex] && photos[orn.photoIndex].polaroidSprite) {
                 var pSpr = photos[orn.photoIndex].polaroidSprite;
                 var pw = orn.size * pO.scale * 0.048;
                 var ph = pw * 1.18;
@@ -3231,7 +3485,7 @@
               } else if (kind === 'gift') {
                 var gSpr = (this.sprites.gifts && this.sprites.gifts[orn.color]) || this.sprites.light;
                 ctx.globalCompositeOperation = 'source-over';
-                this.drawSprite(gSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.045, 0.95);
+                this.drawSprite(gSpr, pO.sx, pO.sy, orn.size * pO.scale * (state.profile.forest ? 0.06 : 0.045), 0.95);
               } else if (kind === 'candy') {
                 ctx.save();
                 ctx.globalCompositeOperation = 'source-over';
@@ -3247,7 +3501,7 @@
                 ctx.globalAlpha = 0.96;
                 ctx.translate(pO.sx, pO.sy);
                 ctx.rotate(Math.sin(t * 3.2 + orn.phase) * 0.24);
-                var br = orn.size * pO.scale * 0.043;
+                var br = orn.size * pO.scale * (state.profile.forest ? 0.052 : 0.043);
                 ctx.drawImage(this.sprites.bell, -br, -br, br * 2, br * 2);
                 ctx.restore();
               } else if (kind === 'flake') {
@@ -3322,7 +3576,7 @@
           }
         }
 
-        if (state.soloTrail.length > 1) {
+        if (state.soloTrail.length > 1 && !state.profile.forest) {
           ctx.beginPath();
           var started = false;
           for (var st = 0; st < state.soloTrail.length; st++) {
@@ -3348,7 +3602,11 @@
           }
         }
 
-        if (t >= 12.8) {
+        if (state.profile.forest) {
+          this.drawSatinRibbon(t, 'front');
+        }
+
+        if (t >= 12.8 && !state.profile.forest) {
           var ribbonAlpha = 0.38 * Math.min(1, (t - 12.8) / 1.2) * (0.82 + 0.18 * Math.sin(t * 2.2));
           ctx.beginPath();
           var ribbonOn = false;
@@ -3377,7 +3635,11 @@
           }
         }
 
-        if (t >= 12.8) {
+        if (t >= 12.8 && state.profile.forest) {
+          this.drawGoldStar(t);
+        }
+
+        if (t >= 12.8 && !state.profile.forest) {
           var starProj = project3D(0, TREE_CFG.height + 0.42, 0, this.cam);
           if (starProj.visible) {
             var starPulse = 0.85 + 0.15 * Math.sin(t * 4);
@@ -3514,7 +3776,7 @@
           }
         }
 
-        this.drawSkyShow(t, !!state.profile.elegant);
+        this.drawSkyShow(t, state.profile.style || 'vivid');
 
         for (var fwi = 0; fwi < state.fireworks.length; fwi++) {
           var fwItem = state.fireworks[fwi];
@@ -3553,6 +3815,10 @@
           if (pSn.visible) {
             this.drawSprite(this.sprites.white, pSn.sx, pSn.sy, snow.size * pSn.scale * 0.042, t >= 13 ? 0.72 : 0.45);
           }
+        }
+
+        if (state.profile.forest) {
+          this.drawFloorReflection();
         }
 
         ctx.restore();
@@ -3650,7 +3916,7 @@
         document.querySelectorAll('#style-chips .chip-toggle').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-style') === customState.style);
         });
-        btnStyleToggle.textContent = customState.style === 'elegant' ? '🎆 缤纷模式' : '🌿 素雅模式';
+        btnStyleToggle.textContent = '🎨 风格：' + STYLE_LABELS[customState.style];
         rangeBgBright.value = String(customState.bgBright);
         valBgBright.textContent = customState.bgBright + '%';
         rangeBgBlur.value = String(customState.bgBlur);
@@ -3883,10 +4149,12 @@
         document.documentElement.style.setProperty('--accent', currentProfile.theme.light);
       }
 
+      var STYLE_LABELS = { vivid: '缤纷', elegant: '素雅', forest: '森林金辉' };
+
       function setStyle(style) {
-        customState.style = style === 'elegant' ? 'elegant' : 'vivid';
+        customState.style = STYLE_IDS.indexOf(style) !== -1 ? style : 'vivid';
         restyleLive();
-        showToast(customState.style === 'elegant' ? '已切换为素雅模式' : '已切换为缤纷模式');
+        showToast('已切换为「' + STYLE_LABELS[customState.style] + '」风格');
       }
 
       function launchShow(name, msg) {
@@ -4084,7 +4352,7 @@
       });
 
       btnStyleToggle.addEventListener('click', function () {
-        setStyle(customState.style === 'elegant' ? 'vivid' : 'elegant');
+        setStyle(STYLE_IDS[(STYLE_IDS.indexOf(customState.style) + 1) % STYLE_IDS.length]);
       });
       document.querySelectorAll('#style-chips .chip-toggle').forEach(function (btn) {
         btn.addEventListener('click', function () { setStyle(btn.getAttribute('data-style')); });
@@ -4203,7 +4471,7 @@
           if (typeof emb.bgBright === 'number') customState.bgBright = emb.bgBright;
           if (typeof emb.bgBlur === 'number') customState.bgBlur = emb.bgBlur;
           if (emb.musicId) customState.musicId = emb.musicId;
-          if (emb.style) customState.style = emb.style === 'elegant' ? 'elegant' : 'vivid';
+          if (emb.style) customState.style = STYLE_IDS.indexOf(emb.style) !== -1 ? emb.style : 'vivid';
           if (emb.name) {
             giftTitle.textContent = '为「' + emb.name + '」定制的圣诞树';
             cardInput.style.display = 'none';
