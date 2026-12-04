@@ -1163,7 +1163,7 @@
       var needles = new Array(needleCount);
       var elegant = !!profile.elegant;
       var forest = !!profile.forest;
-      var reachScale = forest ? 1.12 : 1;
+      var reachScale = 1.12;
 
       // 一层层下垂的松枝：枝条从树干伸出，先微微上扬，末端向下垂
       var boughTiers = isMobile ? 13 : 17;
@@ -1204,9 +1204,9 @@
         var u, nx, ny, nz, f;
         if (rand() < 0.86) {
           var bg = pickBough();
-          f = Math.sqrt(rand()) * (forest ? 1.1 : 1);
+          f = Math.sqrt(rand()) * 1.1;
           var bp0 = boughAt(bg, f);
-          var spread = 0.05 + (forest ? 0.3 : 0.22) * f;
+          var spread = 0.05 + 0.3 * f;
           var lateral = (rand() - 0.5) * 2 * spread;
           var ang = bg.angle + lateral / Math.max(0.3, bp0.r);
           var rr = bp0.r + (rand() - 0.5) * 0.12;
@@ -2594,6 +2594,53 @@
         return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
       }
 
+      function ParticleBatch() {
+        this.map = {};
+        this.list = [];
+      }
+
+      ParticleBatch.prototype.reset = function () {
+        for (var i = 0; i < this.list.length; i++) this.list[i].n = 0;
+      };
+
+      ParticleBatch.prototype.add = function (color, alpha, x, y, rx, ry) {
+        if (!(alpha > 0.02) || !(rx > 0.12)) return;
+        var lvl = alpha >= 1 ? 8 : Math.max(1, Math.round(alpha * 8));
+        var key = color + lvl;
+        var b = this.map[key];
+        if (!b) {
+          b = this.map[key] = { color: color, alpha: lvl / 8, pts: [], n: 0 };
+          this.list.push(b);
+        }
+        var k = b.n * 4;
+        b.pts[k] = x;
+        b.pts[k + 1] = y;
+        b.pts[k + 2] = rx;
+        b.pts[k + 3] = ry === undefined ? rx : ry;
+        b.n++;
+      };
+
+      ParticleBatch.prototype.flush = function (ctx, scale, radiusMul, alphaMul) {
+        var TAU = Math.PI * 2;
+        for (var i = 0; i < this.list.length; i++) {
+          var b = this.list[i];
+          if (!b.n) continue;
+          ctx.globalAlpha = Math.min(1, b.alpha * alphaMul);
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          var p = b.pts;
+          for (var j = 0; j < b.n; j++) {
+            var k = j * 4;
+            var x = p[k] * scale, y = p[k + 1] * scale;
+            var rx = p[k + 2] * scale * radiusMul, ry = p[k + 3] * scale * radiusMul;
+            ctx.moveTo(x + rx, y);
+            if (rx === ry) ctx.arc(x, y, rx, 0, TAU);
+            else ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+          }
+          ctx.fill();
+        }
+      };
+
       function SceneEngine(canvas) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
@@ -2613,6 +2660,12 @@
         this.lastPtr = { x: 0, y: 0 };
         this.sprites = {};
         this.activeThemeId = null;
+        this.batchSkel = new ParticleBatch();
+        this.batchGlow = new ParticleBatch();
+        this.batchVeil = new ParticleBatch();
+        this.batchSnow = new ParticleBatch();
+        this.batchBloom = new ParticleBatch();
+        this.bloomCanvas = document.createElement('canvas');
         this.bgConfig = { preset: 'night-forest', bright: 38, blur: 4, slideSec: 4.5, photos: [] };
         this.projectedPolaroids = [];
         this.onPolaroidClick = null;
@@ -2696,15 +2749,33 @@
       SceneEngine.prototype.resize = function () {
         var w = window.innerWidth || 1280;
         var h = window.innerHeight || 720;
-        this.dpr = Math.min(2, window.devicePixelRatio || 1);
+        var pixelBudget = 2.6e6 * (this.renderScale || 1);
+        var budgetDpr = Math.sqrt(pixelBudget / Math.max(1, w * h));
+        this.dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1, budgetDpr));
         this.canvas.width = Math.floor(w * this.dpr);
         this.canvas.height = Math.floor(h * this.dpr);
         this.cam.width = w;
         this.cam.height = h;
+        if (this.bloomCanvas) {
+          this.bloomCanvas.width = Math.max(1, Math.round(this.canvas.width / 4));
+          this.bloomCanvas.height = Math.max(1, Math.round(this.canvas.height / 4));
+        }
         var isNarrow = w < 768;
         this.cam.dist = isNarrow ? 21.5 : 17.5;
-        this.baseFov = Math.min(w, h) * (isNarrow ? 1.12 : 0.92);
+        this.baseFov = Math.min(w, h) * (isNarrow ? 1.22 : 1.02);
         this.applyZoom();
+      };
+
+      SceneEngine.prototype.trackFrameTime = function (dtSec) {
+        if (!(dtSec > 0) || dtSec > 0.25) return;
+        this.frameAvg = this.frameAvg ? this.frameAvg * 0.95 + dtSec * 0.05 : dtSec;
+        this.slowFrames = this.frameAvg > 0.021 ? (this.slowFrames || 0) + 1 : 0;
+        if (this.slowFrames > 90 && (this.renderScale || 1) > 0.45) {
+          this.renderScale = (this.renderScale || 1) * 0.72;
+          this.slowFrames = 0;
+          this.frameAvg = 0;
+          this.resize();
+        }
       };
 
       SceneEngine.prototype.applyZoom = function () {
@@ -2841,6 +2912,26 @@
           }
           this.cam.pitch += (0.08 - this.cam.pitch) * Math.min(1, dt * 1.4);
         }
+      };
+
+      SceneEngine.prototype.compositeBloom = function () {
+        var bc = this.bloomCanvas;
+        if (!bc || !bc.width) return;
+        var bctx = bc.getContext('2d');
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        bctx.globalCompositeOperation = 'source-over';
+        bctx.globalAlpha = 1;
+        bctx.clearRect(0, 0, bc.width, bc.height);
+        bctx.globalCompositeOperation = 'lighter';
+        this.batchBloom.flush(bctx, bc.width / this.cam.width, 1, 1);
+        var ctx = this.ctx;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 1;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(bc, 0, 0, this.canvas.width, this.canvas.height);
+        ctx.restore();
       };
 
       SceneEngine.prototype.drawSprite = function (sprite, sx, sy, radiusPx, alpha) {
@@ -3112,104 +3203,282 @@
       };
 
       var SKY_SHOW_START = 13.4;
-      var SKY_SHOW_GAP = 0.7;
-      var SKY_LAUNCH = 0.6;
-      var VIVID_FW_COLORS = ['#ffd166', '#ff6b8b', '#7dd3fc', '#c4b5fd', '#ffffff', '#ffb86b'];
+      var SKY_SLOT = 0.55;
+      var SKY_MAX_SPAN = 5.2;
+      var VIVID_FW_COLORS = ['#ffd166', '#ff6b8b', '#7dd3fc', '#c4b5fd', '#ffffff', '#ffb86b', '#86efac'];
       var ELEGANT_FW_COLORS = ['#fff3d6', '#ffd9a0', '#e5edf7'];
       var FOREST_FW_COLORS = ['#ffd27a', '#fff3d6', '#ff5a6e', '#ffb347'];
+      var FW_TYPES = ['chrys', 'peony', 'willow', 'ring', 'saturn', 'heart', 'palm', 'crossette', 'crackle', 'colorshift'];
+      var FW_WEIGHTS = [13, 11, 11, 10, 7, 5, 8, 10, 10, 10];
+      var FW_LIFE = { chrys: 2.8, peony: 2.4, willow: 3.9, ring: 2.5, saturn: 2.7, heart: 2.6, palm: 3.3, crossette: 2.9, crackle: 3.1, colorshift: 3.0 };
+
+      function pickFireworkType(h) {
+        var total = 0;
+        for (var i = 0; i < FW_WEIGHTS.length; i++) total += FW_WEIGHTS[i];
+        var x = h * total;
+        for (var j = 0; j < FW_WEIGHTS.length; j++) {
+          x -= FW_WEIGHTS[j];
+          if (x <= 0) return FW_TYPES[j];
+        }
+        return FW_TYPES[0];
+      }
+
+      function lerpHex(a, b, u) {
+        var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+        var r = Math.round(((pa >> 16) & 255) * (1 - u) + ((pb >> 16) & 255) * u);
+        var g = Math.round(((pa >> 8) & 255) * (1 - u) + ((pb >> 8) & 255) * u);
+        var bl = Math.round((pa & 255) * (1 - u) + (pb & 255) * u);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
+
+      function sphereDir(i, n, spin) {
+        var phi = Math.acos(1 - 2 * ((i + 0.5) / n));
+        var theta = Math.PI * (1 + Math.sqrt(5)) * i + spin;
+        return { x: Math.sin(phi) * Math.cos(theta), y: Math.cos(phi), z: Math.sin(phi) * Math.sin(theta) };
+      }
 
       SceneEngine.prototype.drawSkyShow = function (t, style) {
-        var elegant = style === 'elegant' || style === true;
         if (t < SKY_SHOW_START) return;
+        var self = this;
         var ctx = this.ctx;
         var cam = this.cam;
         var cyw = Math.cos(-cam.yaw), syw = Math.sin(-cam.yaw);
         function projSky(x, y, z) {
           return project3D(x * cyw - z * syw, y, x * syw + z * cyw, cam);
         }
+        var elegant = style === 'elegant' || style === true;
         var palette = style === 'forest' ? FOREST_FW_COLORS : (elegant ? ELEGANT_FW_COLORS : VIVID_FW_COLORS);
-        var maxLife = 3.6 + SKY_LAUNCH;
-        var first = Math.max(0, Math.floor((t - maxLife - SKY_SHOW_START) / SKY_SHOW_GAP));
-        var last = Math.floor((t - SKY_SHOW_START) / SKY_SHOW_GAP);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.lineCap = 'round';
-        for (var bi = first; bi <= last; bi++) {
-          var h1 = hash01(bi * 7 + 1), h2 = hash01(bi * 7 + 2), h3 = hash01(bi * 7 + 3), h4 = hash01(bi * 7 + 4);
-          var launchAt = SKY_SHOW_START + bi * SKY_SHOW_GAP + h1 * 0.3;
-          var burstAt = launchAt + SKY_LAUNCH;
-          var type = h4 < 0.45 ? 'chrys' : (h4 < 0.75 ? 'willow' : 'peony');
-          var life = type === 'willow' ? 3.6 : 2.8;
-          if (t < launchAt || t > burstAt + life) continue;
-          var side = bi % 2 === 0 ? -1 : 1;
-          var cx = side * (4.2 + h2 * 7.5);
-          var cy = 10.4 + h3 * 3.6;
-          var cz = -6.5 - h1 * 3.5;
-          var color = type === 'willow' ? (elegant ? '#ffd9a0' : '#ffc46b') : palette[bi % palette.length];
+        var gold = elegant ? '#ffd9a0' : '#ffc46b';
+
+        function strokeGroup(segs, color, alpha, width) {
+          if (!segs.length || alpha <= 0.01) return;
+          ctx.globalAlpha = Math.min(1, alpha);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          for (var i = 0; i < segs.length; i++) {
+            ctx.moveTo(segs[i][0].sx, segs[i][0].sy);
+            ctx.lineTo(segs[i][1].sx, segs[i][1].sy);
+          }
+          ctx.stroke();
+        }
+
+        function drawBurst(seed, launchAt) {
+          function H(k) { return hash01(seed * 17 + k); }
+          var type = pickFireworkType(H(1));
+          var sizeMul = 0.85 + H(2) * 0.75;
+          var side = H(3) < 0.5 ? -1 : 1;
+          var cx = side * (3.5 + H(4) * 9.5);
+          var cy = 9.5 + H(5) * 5.5;
+          var cz = -5 - H(6) * 4.5;
+          if (H(7) < 0.15) { cx = side * (9 + H(4) * 4); cy = 14 + H(5) * 2; }
+          var launchDur = 0.5 + (cy - 9.5) * 0.06 + H(8) * 0.2;
+          var burstAt = launchAt + launchDur;
+          var life = FW_LIFE[type];
+          if (t < launchAt || t > burstAt + life) return;
+          var c1 = palette[Math.floor(H(9) * palette.length)];
+          var c2 = palette[Math.floor(H(10) * palette.length)];
+          if (c2 === c1) c2 = palette[(Math.floor(H(10) * palette.length) + 1) % palette.length];
+          if (type === 'willow' || type === 'palm') c1 = gold;
+          if (type === 'heart' && !elegant && style !== 'forest') c1 = '#ff6b8b';
 
           if (t < burstAt) {
-            var lu = (t - launchAt) / SKY_LAUNCH;
-            var ry = 3.5 + (cy - 3.5) * (1 - Math.pow(1 - lu, 2));
-            var pR0 = projSky(cx, ry, cz, this.cam);
-            var pR1 = projSky(cx, Math.max(3.5, ry - 1.1), cz, this.cam);
-            if (pR0.visible && pR1.visible) {
-              ctx.globalAlpha = 0.7;
-              ctx.strokeStyle = hexToRgba('#ffe2b0', 0.55);
-              ctx.lineWidth = 1.2;
-              ctx.beginPath();
-              ctx.moveTo(pR1.sx, pR1.sy);
-              ctx.lineTo(pR0.sx, pR0.sy);
-              ctx.stroke();
-              this.drawSprite(this.sprites.sharpWhite, pR0.sx, pR0.sy, 2.4, 0.9);
+            var lu = (t - launchAt) / launchDur;
+            var ease = 1 - Math.pow(1 - lu, 2);
+            var drift = side * -(0.6 + H(11) * 1.4);
+            var rx = cx + drift * (1 - ease) + Math.sin(lu * 18 + seed) * 0.08;
+            var ry = 2.5 + (cy - 2.5) * ease;
+            var pHead = projSky(rx, ry, cz);
+            var pTail = projSky(cx + drift * (1 - Math.max(0, ease - 0.25)), Math.max(2.5, ry - 1.3), cz);
+            if (pHead.visible && pTail.visible) {
+              strokeGroup([[pTail, pHead]], '#ffe2b0', 0.45, 1.1);
+              self.drawSprite(self.sprites.sharpWhite, pHead.sx, pHead.sy, 2.6, 0.95);
+              for (var sp = 1; sp <= 3; sp++) {
+                var pSp = projSky(rx + Math.sin(seed + sp * 3 + t * 9) * 0.12, ry - sp * 0.35, cz);
+                if (pSp.visible) self.drawSprite(self.sprites.veilGold, pSp.sx, pSp.sy, 2.2, 0.5 / sp);
+              }
             }
-            continue;
+            return;
           }
 
           var tau = t - burstAt;
-          var k = type === 'willow' ? 1.1 : 1.8;
-          var g = type === 'willow' ? 2.4 : 1.5;
-          var speed = (type === 'willow' ? 4.6 : (type === 'peony' ? 3.9 : 5.8)) * (0.9 + h2 * 0.25);
-          var tailT = type === 'willow' ? 0.55 : (type === 'peony' ? 0.1 : 0.24);
-          var fade = Math.pow(Math.max(0, 1 - tau / life), 1.3);
-          if (tau < 0.12) fade *= tau / 0.12;
-          var rays = type === 'peony' ? 80 : 90;
-          var tau0 = Math.max(0, tau - tailT);
-          var e1 = (1 - Math.exp(-k * tau)) / k;
-          var e0 = (1 - Math.exp(-k * tau0)) / k;
-          var s1 = g * (tau - e1) / k;
-          var s0 = g * (tau0 - e0) / k;
+          var fade = Math.pow(Math.max(0, 1 - tau / life), 1.25);
+          if (tau < 0.1) fade *= tau / 0.1;
+          var glitter = type === 'willow' || type === 'palm' || type === 'crackle';
 
-          ctx.globalAlpha = Math.min(1, fade);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = type === 'peony' ? 2.2 : 1.5;
-          ctx.beginPath();
-          var heads = [];
-          for (var r = 0; r < rays; r++) {
-            var phi = Math.acos(1 - 2 * ((r + 0.5) / rays));
-            var theta = Math.PI * (1 + Math.sqrt(5)) * r + bi;
-            var dx = Math.sin(phi) * Math.cos(theta);
-            var dy = Math.cos(phi);
-            var dz = Math.sin(phi) * Math.sin(theta);
-            var sp = speed * (0.85 + hash01(bi * 131 + r) * 0.3);
-            var pA = projSky(cx + dx * sp * e0, cy + dy * sp * e0 - s0, cz + dz * sp * e0, this.cam);
-            var pB = projSky(cx + dx * sp * e1, cy + dy * sp * e1 - s1, cz + dz * sp * e1, this.cam);
-            if (!pA.visible || !pB.visible) continue;
-            ctx.moveTo(pA.sx, pA.sy);
-            ctx.lineTo(pB.sx, pB.sy);
-            if (r % 3 === 0) heads.push(pB);
+          // ray groups: { dirs, speed, k, g, tail, color, width, from(optional) }
+          var groups = [];
+          var spin = seed * 0.37;
+          var i, n, d;
+          if (type === 'chrys' || type === 'colorshift') {
+            var dirs = [];
+            for (i = 0; i < 90; i++) dirs.push(sphereDir(i, 90, spin));
+            var col = type === 'colorshift' ? lerpHex(c1, c2, Math.min(1, tau / (life * 0.7))) : c1;
+            groups.push({ dirs: dirs, speed: 5.8, k: 1.8, g: 1.5, tail: 0.26, color: col, width: 1.5 });
+          } else if (type === 'peony') {
+            var outer = [], inner = [];
+            for (i = 0; i < 80; i++) outer.push(sphereDir(i, 80, spin));
+            for (i = 0; i < 36; i++) inner.push(sphereDir(i, 36, spin * 2));
+            groups.push({ dirs: outer, speed: 4.6, k: 2.2, g: 1.3, tail: 0.09, color: c1, width: 2.6 });
+            groups.push({ dirs: inner, speed: 2.1, k: 2.2, g: 1.3, tail: 0.07, color: c2, width: 2.2 });
+          } else if (type === 'willow') {
+            var wd = [];
+            for (i = 0; i < 70; i++) wd.push(sphereDir(i, 70, spin));
+            groups.push({ dirs: wd, speed: 4.6, k: 1.1, g: 2.6, tail: 0.6, color: c1, width: 1.3 });
+          } else if (type === 'ring' || type === 'saturn') {
+            var tx = (H(12) - 0.5) * 1.6, tz = (H(13) - 0.5) * 1.6;
+            var nx = tx, ny = 1, nz = tz;
+            var nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+            var ux = 1, uy = 0, uz = 0;
+            var dot = ux * nx;
+            ux -= dot * nx; uy -= dot * ny; uz -= dot * nz;
+            var ul = Math.hypot(ux, uy, uz); ux /= ul; uy /= ul; uz /= ul;
+            var vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
+            var ringDirs = [];
+            for (i = 0; i < 64; i++) {
+              var a = (i / 64) * Math.PI * 2;
+              ringDirs.push({ x: ux * Math.cos(a) + vx * Math.sin(a), y: uy * Math.cos(a) + vy * Math.sin(a), z: uz * Math.cos(a) + vz * Math.sin(a) });
+            }
+            groups.push({ dirs: ringDirs, speed: type === 'saturn' ? 5.6 : 5.0, k: 1.9, g: 1.0, tail: 0.2, color: type === 'saturn' ? c2 : c1, width: 1.6 });
+            if (type === 'saturn') {
+              var core = [];
+              for (i = 0; i < 44; i++) core.push(sphereDir(i, 44, spin));
+              groups.push({ dirs: core, speed: 2.8, k: 2.0, g: 1.2, tail: 0.12, color: c1, width: 1.8 });
+            } else if (H(14) < 0.5) {
+              groups.push({ dirs: ringDirs, speed: 3.0, k: 1.9, g: 1.0, tail: 0.16, color: c2, width: 1.4 });
+            }
+          } else if (type === 'heart') {
+            var hd = [];
+            for (i = 0; i < 72; i++) {
+              var ht = (i / 72) * Math.PI * 2;
+              var hx = 16 * Math.pow(Math.sin(ht), 3) / 17;
+              var hy = (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) / 17;
+              hd.push({ x: hx, y: hy, z: 0 });
+            }
+            groups.push({ dirs: hd, speed: 5.0, k: 2.0, g: 0.6, tail: 0.14, color: c1, width: 2.0 });
+          } else if (type === 'palm') {
+            var pd = [];
+            n = 9;
+            for (i = 0; i < n; i++) {
+              var pa = (i / n) * Math.PI * 2 + spin;
+              var py = 0.25 + H(20 + i) * 0.65;
+              var pr = Math.sqrt(1 - py * py);
+              pd.push({ x: Math.cos(pa) * pr, y: py, z: Math.sin(pa) * pr });
+            }
+            groups.push({ dirs: pd, speed: 6.4, k: 1.3, g: 2.2, tail: 0.7, color: c1, width: 3.2 });
+          } else if (type === 'crossette') {
+            var cd = [];
+            for (i = 0; i < 14; i++) cd.push(sphereDir(i, 14, spin));
+            var splitT = 0.65;
+            if (tau < splitT) {
+              groups.push({ dirs: cd, speed: 4.6, k: 1.6, g: 1.2, tail: 0.22, color: c1, width: 1.8 });
+            } else {
+              var kids = [], origins = [];
+              var eS = (1 - Math.exp(-1.6 * splitT)) / 1.6;
+              var sS = 1.2 * (splitT - eS) / 1.6;
+              for (i = 0; i < cd.length; i++) {
+                d = cd[i];
+                var ox = cx + d.x * 4.6 * sizeMul * eS, oy = cy + d.y * 4.6 * sizeMul * eS - sS, oz = cz + d.z * 4.6 * sizeMul * eS;
+                for (var q = 0; q < 4; q++) {
+                  var qa = q * Math.PI / 2 + i;
+                  kids.push({ x: Math.cos(qa) * 0.8 + d.x * 0.3, y: Math.sin(qa) * 0.8 + d.y * 0.3, z: d.z * 0.3 });
+                  origins.push({ x: ox, y: oy, z: oz });
+                }
+              }
+              groups.push({ dirs: kids, origins: origins, speed: 2.4, k: 1.8, g: 1.4, tail: 0.16, color: c2, width: 1.4, tauOffset: splitT });
+              if (tau < splitT + 0.15) {
+                for (i = 0; i < origins.length; i += 4) {
+                  var pf = projSky(origins[i].x, origins[i].y, origins[i].z);
+                  if (pf.visible) self.drawSprite(self.sprites.sharpWhite, pf.sx, pf.sy, 4, (1 - (tau - splitT) / 0.15));
+                }
+              }
+            }
+          } else if (type === 'crackle') {
+            var kd = [];
+            for (i = 0; i < 60; i++) kd.push(sphereDir(i, 60, spin));
+            groups.push({ dirs: kd, speed: 4.2, k: 2.0, g: 1.4, tail: 0.12, color: c1, width: 1.4, crackleAfter: 0.9 });
           }
-          ctx.stroke();
-          var twinkle = type === 'willow' ? (0.6 + 0.4 * Math.sin(t * 22 + bi)) : 1;
-          for (var hdi = 0; hdi < heads.length; hdi++) {
-            this.drawSprite(this.sprites.sharpWhite, heads[hdi].sx, heads[hdi].sy, 2.2, fade * 0.8 * twinkle);
+
+          for (var gi = 0; gi < groups.length; gi++) {
+            var gr = groups[gi];
+            var lt = tau - (gr.tauOffset || 0);
+            if (lt < 0) continue;
+            var k = gr.k, g = gr.g, spd = gr.speed * sizeMul;
+            var tl = Math.max(0, lt - gr.tail);
+            var tm = Math.max(0, lt - gr.tail * 0.3);
+            var e1 = (1 - Math.exp(-k * lt)) / k, s1 = g * (lt - e1) / k;
+            var e0 = (1 - Math.exp(-k * tl)) / k, s0 = g * (tl - e0) / k;
+            var em = (1 - Math.exp(-k * tm)) / k, sm = g * (tm - em) / k;
+            var longSegs = [], headSegs = [], heads = [];
+            for (var r = 0; r < gr.dirs.length; r++) {
+              d = gr.dirs[r];
+              var o = gr.origins ? gr.origins[r] : { x: cx, y: cy, z: cz };
+              var rs = spd * (0.88 + hash01(seed * 131 + r + gi * 977) * 0.24);
+              var pA = projSky(o.x + d.x * rs * e0, o.y + d.y * rs * e0 - s0, o.z + d.z * rs * e0);
+              var pM = projSky(o.x + d.x * rs * em, o.y + d.y * rs * em - sm, o.z + d.z * rs * em);
+              var pB = projSky(o.x + d.x * rs * e1, o.y + d.y * rs * e1 - s1, o.z + d.z * rs * e1);
+              if (!pA.visible || !pB.visible || !pM.visible) continue;
+              longSegs.push([pA, pB]);
+              headSegs.push([pM, pB]);
+              if (r % 2 === 0) heads.push({ p: pB, r: r });
+            }
+            var crackling = gr.crackleAfter && lt > gr.crackleAfter;
+            var tailFade = crackling ? Math.max(0, 1 - (lt - gr.crackleAfter) / 0.5) : 1;
+            strokeGroup(longSegs, gr.color, fade * 0.38 * tailFade, gr.width);
+            strokeGroup(headSegs, gr.color, fade * tailFade, gr.width * 1.2);
+            for (var hi = 0; hi < heads.length; hi++) {
+              var hp = heads[hi];
+              var flick = 1;
+              if (glitter && tau > life * 0.45) flick = 0.35 + 0.65 * Math.max(0, Math.sin(t * 28 + hp.r * 1.7));
+              if (crackling) {
+                for (var cc = 0; cc < 3; cc++) {
+                  if (hash01(Math.floor(t * 22) * 7 + hp.r * 3 + cc + seed) > 0.55) {
+                    var jx = (hash01(hp.r * 11 + cc) - 0.5) * 14, jy = (hash01(hp.r * 13 + cc) - 0.5) * 14;
+                    self.drawSprite(self.sprites.sharpWhite, hp.p.sx + jx, hp.p.sy + jy, 2.4, fade);
+                  }
+                }
+              } else {
+                self.drawSprite(self.sprites.sharpWhite, hp.p.sx, hp.p.sy, gr.width + 0.8, fade * 0.8 * flick);
+              }
+            }
           }
           if (tau < 0.35) {
-            var pC = projSky(cx, cy, cz, this.cam);
-            if (pC.visible) this.drawSprite(this.sprites.veilGold, pC.sx, pC.sy, 40 * (1 - tau / 0.35) + 10, (1 - tau / 0.35) * 0.6);
+            var pC = projSky(cx, cy, cz);
+            if (pC.visible) self.drawSprite(self.sprites.veilGold, pC.sx, pC.sy, (40 * (1 - tau / 0.35) + 10) * sizeMul, (1 - tau / 0.35) * 0.6);
           }
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        var plan = skyBurstPlan(t - SKY_MAX_SPAN, t);
+        for (var pi = 0; pi < plan.length; pi++) {
+          drawBurst(plan[pi].seed, plan[pi].launchAt);
         }
         ctx.restore();
       };
+
+      function skyBurstPlan(fromT, toT) {
+        var plan = [];
+        if (toT < SKY_SHOW_START) return plan;
+        var firstSlot = Math.max(0, Math.floor((fromT - SKY_SHOW_START) / SKY_SLOT) - 1);
+        var lastSlot = Math.floor((toT - SKY_SHOW_START) / SKY_SLOT);
+        for (var slot = firstSlot; slot <= lastSlot; slot++) {
+          var hs = hash01(slot * 13 + 5);
+          var count = hs < 0.18 ? 3 : (hs < 0.42 ? 2 : (hs > 0.9 ? 0 : 1));
+          for (var m = 0; m < count; m++) {
+            var seed = slot * 5 + m;
+            plan.push({
+              seed: seed,
+              slot: slot,
+              launchAt: SKY_SHOW_START + slot * SKY_SLOT + hash01(seed * 7 + 1) * 0.35 + m * 0.12,
+              type: pickFireworkType(hash01(seed * 17 + 1))
+            });
+          }
+        }
+        return plan;
+      }
+      SceneEngine.skyBurstPlan = skyBurstPlan;
 
       SceneEngine.prototype.renderIdle = function (dt, defaultTheme) {
         var theme = defaultTheme || THEMES[0];
@@ -3240,6 +3509,11 @@
         this.stepCamera(dt, t >= 3.5);
 
         var ctx = this.ctx;
+        this.batchSkel.reset();
+        this.batchGlow.reset();
+        this.batchVeil.reset();
+        this.batchSnow.reset();
+        this.batchBloom.reset();
         ctx.save();
         ctx.scale(this.dpr, this.dpr);
         this.drawBackdrop(theme, state.auroraAlpha, t);
@@ -3268,10 +3542,14 @@
             }
             var proj = project3D(px, py, pz, this.cam);
             if (proj.visible) {
-              var sp = (i % 4 === 0) ? (this.sprites.sharpWhite || this.sprites.white) : ((i % 2 === 0) ? (this.sprites.sharpLight || this.sprites.light) : (this.sprites.sharpNeedle || this.sprites.needle));
-              this.drawSprite(sp, proj.sx, proj.sy, np.size * proj.scale * 0.029, alpha);
+              var nCol = (i % 4 === 0) ? '#ffffff' : ((i % 2 === 0) ? theme.light : theme.needle);
+              var nR = np.size * proj.scale * 0.029;
+              this.batchGlow.add(nCol, alpha, proj.sx, proj.sy, nR * 0.42);
+              this.batchBloom.add(nCol, alpha * 0.45, proj.sx, proj.sy, nR);
             }
           }
+          this.batchGlow.flush(ctx, 1, 1, 1);
+          this.batchGlow.reset();
         }
 
         var veilFront = state.veilFrontY;
@@ -3347,13 +3625,13 @@
             var barkLit = litAt(bp.y);
             var pB = project3D(bp.x, bp.y, bp.z, this.cam);
             if (pB.visible) {
-              var bSprite = this.sprites.bark[bp.color] || this.sprites.sharpNeedle;
               var bAlphaBase = sk === 0 ? 0.12 : 0.08;
               var bAlphaLit = sk === 0 ? 0.9 : 0.55;
-              this.drawSprite(bSprite, pB.sx, pB.sy, bp.size * pB.scale * (sk === 0 ? 0.05 : 0.036), grow * (bAlphaBase + (bAlphaLit - bAlphaBase) * barkLit));
+              this.batchSkel.add(bp.color, grow * (bAlphaBase + (bAlphaLit - bAlphaBase) * barkLit), pB.sx, pB.sy, bp.size * pB.scale * (sk === 0 ? 0.05 : 0.036) * 0.42);
             }
           }
         }
+        this.batchSkel.flush(ctx, 1, 1, 1);
         if (state.profile.forest) {
           this.drawSatinRibbon(t, 'back');
         }
@@ -3384,30 +3662,34 @@
           var dimA = (0.08 + 0.14 * flyE) * (flyU < 1 ? (0.6 + 0.4 * Math.sin(flyU * Math.PI)) + 0.4 * flyU : 1);
           var baseSize = nd.size * pN.scale * (0.03 + 0.01 * lf) * (state.profile.forest ? 1.15 : 1);
           if (lf < 0.98) {
-            this.drawSprite(this.sprites.needle, pN.sx, pN.sy, baseSize, dimA * (1 - lf));
+            this.batchGlow.add(theme.needle, dimA * (1 - lf), pN.sx, pN.sy, baseSize * 0.42);
           }
           if (lf > 0.02) {
-            var spr = this.sprites.needle;
+            var nColor = theme.needle;
             var toneA = state.profile.forest ? 0.9 : 0.72;
             if (nd.isGoldTip) {
-              spr = goldTrait ? this.sprites.gold : this.sprites.light;
-            } else if (nd.tone === 'gem' && nd.gemColor && this.sprites.ornaments[nd.gemColor]) {
-              spr = this.sprites.ornaments[nd.gemColor];
+              nColor = goldTrait ? '#ffd32a' : theme.light;
+            } else if (nd.tone === 'gem' && nd.gemColor) {
+              nColor = nd.gemColor;
               toneA = 0.6;
             } else if (nd.tone === 'aurora') {
-              spr = this.sprites.aurora;
+              nColor = theme.aurora;
               toneA = 0.55;
             } else if (nd.tone === 'frost') {
-              spr = this.sprites.white;
+              nColor = '#ffffff';
               toneA = 0.6;
             }
-            this.drawSprite(spr, pN.sx, pN.sy, baseSize, toneA * twinkle * lf);
+            var nA = toneA * twinkle * lf;
+            this.batchGlow.add(nColor, nA, pN.sx, pN.sy, baseSize * 0.42);
+            this.batchBloom.add(nColor, nA * 0.4, pN.sx, pN.sy, baseSize * 1.05);
             if (state.profile.forest && nd.isGoldTip && n % 9 === 0) {
               var gl = Math.max(0, Math.sin(t * 1.7 + nd.phase * 3));
               if (gl > 0.55) this.drawSprite(this.sprites.glint, pN.sx, pN.sy, baseSize * 4.2, (gl - 0.55) * 2 * lf);
             }
           }
         }
+
+        this.batchGlow.flush(ctx, 1, 1, 1);
 
         // 柔光雾：点亮后整棵树笼罩一层淡淡的辉光
         if (isLitStage && this.sprites.haze) {
@@ -3536,7 +3818,7 @@
         if (t >= 6.0 && t <= 9.5) {
           var vp = state.veilParticles;
           var veilFade = Math.min(1, (t - 6.0) / 0.35) * (t > 8.75 ? Math.max(0, 1 - (t - 8.75) / 0.75) : 1);
-          var veilSprite = goldTrait ? this.sprites.gold : this.sprites.veilSpark;
+          var veilColor = goldTrait ? '#ffd32a' : '#ffc47a';
           var frontY = Math.min(TREE_CFG.height - 0.2, veilFront);
           for (var vi = 0; vi < vp.length; vi++) {
             var vPart = vp[vi];
@@ -3558,10 +3840,12 @@
             var vA = veilFade * (drip ? (1 - frac) * 0.5 : (0.22 + 0.5 * (1 - frac))) * (0.7 + 0.3 * Math.sin(t * 9 + vi));
             var vR = vPart.size * pV.scale * (drip ? 0.02 : 0.022);
             if (vA <= 0.01 || vR <= 0.2) continue;
-            ctx.globalAlpha = Math.min(1, vA);
-            ctx.drawImage(veilSprite, pV.sx - vR * 0.55, pV.sy - vR * 0.9, vR * 1.1, vR * 3.2);
+            this.batchVeil.add(veilColor, vA, pV.sx, pV.sy + vR * 0.7, vR * 0.22, vR * 0.95);
+            this.batchBloom.add(veilColor, vA * 0.5, pV.sx, pV.sy + vR * 0.5, vR * 0.9);
           }
+          this.batchVeil.flush(ctx, 1, 1, 1);
         }
+        this.compositeBloom();
 
         // 光幕落地后，树底泛起一圈柔和的光环
         if (t >= 8.5) {
@@ -3813,9 +4097,10 @@
           var snow = state.snowList[si];
           var pSn = project3D(snow.x, snow.y, snow.z, this.cam);
           if (pSn.visible) {
-            this.drawSprite(this.sprites.white, pSn.sx, pSn.sy, snow.size * pSn.scale * 0.042, t >= 13 ? 0.72 : 0.45);
+            this.batchSnow.add('#ffffff', t >= 13 ? 0.62 : 0.4, pSn.sx, pSn.sy, snow.size * pSn.scale * 0.042 * 0.4);
           }
         }
+        this.batchSnow.flush(ctx, 1, 1, 1);
 
         if (state.profile.forest) {
           this.drawFloorReflection();
@@ -4513,8 +4798,10 @@
 
       var lastTs = performance.now();
       function frameLoop(now) {
-        var dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        var rawDt = (now - lastTs) / 1000;
+        var dt = Math.min(0.05, Math.max(0.001, rawDt));
         lastTs = now;
+        if (director.running) scene.trackFrameTime(rawDt);
         if (director.running) {
           var state = director.update(dt);
           state.beatEnergy = audio.getBeatEnergy(state.elapsed);
