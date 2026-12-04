@@ -967,6 +967,22 @@
       ornaments: ['#a3162b', '#c9a227', '#7a0f1f', '#e0b04a']
     };
     var STYLE_IDS = ['vivid', 'elegant', 'forest'];
+    var STYLE_ORNAMENT_PRESETS = {
+      vivid: ['bauble', 'gift', 'bell', 'polaroid'],
+      elegant: ['bauble', 'flake', 'polaroid'],
+      forest: ['gift', 'bell', 'polaroid']
+    };
+    var ORNAMENT_WEIGHTS = { bauble: 2, gift: 2, candy: 1, bell: 3, flake: 1, polaroid: 1 };
+
+    function weightedOrnamentCycle(kinds) {
+      var slots = [];
+      for (var i = 0; i < kinds.length; i++) {
+        var w = ORNAMENT_WEIGHTS[kinds[i]] || 1;
+        for (var k = 0; k < w; k++) slots.push({ kind: kinds[i], pos: (k + 0.5) / w + i * 1e-3 });
+      }
+      slots.sort(function (a, b) { return a.pos - b.pos; });
+      return slots.map(function (sl) { return sl.kind; });
+    }
 
     function hashStringFNV1a(str) {
       var hash = 0x811c9dc5;
@@ -1010,9 +1026,12 @@
       }
 
       var opts = customOpts || {};
+      var opts0 = customOpts || {};
+      var styleEarly = STYLE_IDS.indexOf(opts0.style) !== -1 ? opts0.style : 'vivid';
       var defaultOrnaments = ['bauble', 'gift', 'bell'];
       if (traits.snow) defaultOrnaments.push('flake');
       if (traits.love) defaultOrnaments.push('candy');
+      if (styleEarly !== 'vivid') defaultOrnaments = STYLE_ORNAMENT_PRESETS[styleEarly].slice();
       var ornamentTypes = (opts.ornaments && opts.ornaments.length)
         ? opts.ornaments.filter(function (o) { return ORNAMENT_TYPES.indexOf(o) !== -1; })
         : defaultOrnaments;
@@ -1270,12 +1289,8 @@
       var ornamentCount = forest ? (isMobile ? 12 : 18) : Math.round((isMobile ? 88 : 148) * (elegant ? 0.6 : 1));
       var ornamentPalette = elegant ? profile.theme.ornaments.slice() : profile.theme.ornaments.concat(FESTIVE_BULB_COLORS);
       var allowedKinds = (profile.ornamentTypes && profile.ornamentTypes.length) ? profile.ornamentTypes.slice() : ['bauble'];
-      if (elegant) {
-        allowedKinds = allowedKinds.filter(function (k) { return k === 'bauble' || k === 'polaroid' || k === 'flake'; });
-        if (allowedKinds.indexOf('bauble') === -1) allowedKinds.unshift('bauble');
-      }
       if (forest) {
-        allowedKinds = ['gift', 'bell', 'bell', 'polaroid', 'gift', 'bell'];
+        allowedKinds = weightedOrnamentCycle(allowedKinds);
       }
       var photoCount = profile.photoCount || 0;
       if (photoCount === 0 && !forest) {
@@ -4506,6 +4521,7 @@
 
       function setStyle(style) {
         customState.style = STYLE_IDS.indexOf(style) !== -1 ? style : 'vivid';
+        customState.ornaments = STYLE_ORNAMENT_PRESETS[customState.style].slice();
         restyleLive();
         showToast('已切换为「' + STYLE_LABELS[customState.style] + '」风格');
       }
@@ -4549,7 +4565,7 @@
           var idx = customState.ornaments.indexOf(key);
           if (idx === -1) customState.ornaments.push(key);
           else if (customState.ornaments.length > 1) customState.ornaments.splice(idx, 1);
-          syncDrawerUi();
+          restyleLive();
         });
       });
 
@@ -4839,6 +4855,7 @@
           if (typeof emb.bgBlur === 'number') customState.bgBlur = emb.bgBlur;
           if (emb.musicId) customState.musicId = emb.musicId;
           if (emb.style) customState.style = STYLE_IDS.indexOf(emb.style) !== -1 ? emb.style : 'vivid';
+          if (!(emb.ornaments && emb.ornaments.length)) customState.ornaments = STYLE_ORNAMENT_PRESETS[customState.style].slice();
           if (emb.name) {
             giftTitle.textContent = '为「' + emb.name + '」定制的圣诞树';
             cardInput.style.display = 'none';
@@ -4862,6 +4879,7 @@
         customState.musicId = initParams.musicId;
         customState.bgUrls = initParams.bgUrls;
         customState.style = initParams.style;
+        if (!initParams.ornaments.length) customState.ornaments = STYLE_ORNAMENT_PRESETS[customState.style].slice();
         giftTitle.textContent = '为「' + initParams.name + '」定制的圣诞树';
         cardInput.style.display = 'none';
         cardGift.style.display = 'block';
