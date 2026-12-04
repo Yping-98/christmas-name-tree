@@ -55,6 +55,14 @@
       pointer-events: auto;
       transform: translateY(0);
     }
+    /* 分享页：收到链接的人只观看，不显示制作类按钮 */
+    body.viewer-mode #btn-style-toggle,
+    body.viewer-mode #btn-customize,
+    body.viewer-mode #btn-change-name,
+    body.viewer-mode #btn-share,
+    body.viewer-mode #custom-drawer {
+      display: none !important;
+    }
     .hud-btn {
       display: inline-flex;
       align-items: center;
@@ -675,7 +683,7 @@
       <h1 class="card-title" id="gift-title">为 专属名字 定制的圣诞树</h1>
       <p class="card-desc">夜空星尘已准备就绪，轻点下方按钮开启声音与光影演出。</p>
       <button class="primary-btn" id="btn-open-gift" type="button">点击点亮圣诞树 ✨</button>
-      <button class="secondary-link" id="btn-switch-custom" type="button">我也要输入其他名字</button>
+      <button class="secondary-link" id="btn-switch-custom" type="button">我也要做一棵专属圣诞树</button>
     </div>
   </div>
 
@@ -4665,6 +4673,7 @@
           embedScript.type = 'application/json';
           embedScript.textContent = jsonStr;
           var bodyEl = clone.querySelector('body');
+          bodyEl.classList.remove('viewer-mode');
           bodyEl.insertBefore(embedScript, bodyEl.firstChild);
 
           // 复位 UI 覆盖层状态为干净初始态
@@ -4734,7 +4743,17 @@
         launchShow(nm, ms);
       });
 
+      function enterCreatorMode() {
+        document.body.classList.remove('viewer-mode');
+        if (window.history && window.history.replaceState && window.location.protocol !== 'file:') {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      }
+
       document.getElementById('btn-switch-custom').addEventListener('click', function () {
+        enterCreatorMode();
+        inputName.value = '';
+        inputMsg.value = '';
         cardGift.style.display = 'none';
         cardInput.style.display = 'block';
         inputName.focus();
@@ -4808,6 +4827,9 @@
       // 初始化：优先读取离线导出嵌入的配置，其次读取 URL 参数
       var embeddedEl = document.getElementById('embedded-card-config');
       var initParams = parseShareParams(window.location.search);
+      if ((embeddedEl && embeddedEl.textContent) || initParams.name) {
+        document.body.classList.add('viewer-mode');
+      }
       if (embeddedEl && embeddedEl.textContent) {
         try {
           var emb = JSON.parse(embeddedEl.textContent);
