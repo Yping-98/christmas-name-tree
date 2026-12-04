@@ -1002,6 +1002,11 @@
       return TREE_CFG.trunkH + u * (TREE_CFG.height - TREE_CFG.trunkH);
     }
 
+    function hash01(n) {
+      var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
     function seededRand(seed) {
       var s = seed >>> 0;
       return function () {
@@ -1138,7 +1143,7 @@
         var gemColor = null;
         if (isGoldTip) {
           tone = 'light';
-        } else if (roleRoll < 0.23) {
+        } else if (roleRoll < 0.2) {
           tone = 'gem';
           gemColor = FESTIVE_BULB_COLORS[i % FESTIVE_BULB_COLORS.length];
         } else if (branchSplay > 0.78 && rand() < 0.45) {
@@ -1155,7 +1160,7 @@
           fromY: from.y,
           fromZ: from.z,
           u: u,
-          bornAt: 3.0 + u * 2.9,
+          bornAt: 3.0 + u * 3.2 + rand() * 0.25,
           phase: rand() * Math.PI * 2,
           size: tone === 'gem' ? (1.2 + rand() * 0.9) : (0.65 + rand() * 1.25),
           isGoldTip: isGoldTip,
@@ -1230,7 +1235,7 @@
           x: tr * Math.cos(ta),
           y: ty,
           z: tr * Math.sin(ta),
-          bornAt: 3.0 + (ty / TREE_CFG.height) * 2.6,
+          bornAt: 3.4 + (ty / TREE_CFG.height) * 3.0,
           color: BARK_COLORS[tk % BARK_COLORS.length],
           size: 0.9 + rand() * 0.6
         };
@@ -1253,7 +1258,7 @@
               x: br * Math.cos(ba),
               y: baseY - f * f * 0.32,
               z: br * Math.sin(ba),
-              bornAt: 3.0 + bu * 2.9,
+              bornAt: 3.2 + bu * 3.2,
               color: BRANCH_COLORS[(bt + bb) % BRANCH_COLORS.length],
               size: 0.75 + (1 - f) * 0.5
             });
@@ -1393,9 +1398,9 @@
       this.snowList = [];
       for (var s = 0; s < this.treeData.snowCount; s++) {
         this.snowList.push({
-          x: ((s * 73) % 260) / 10 - 13,
-          y: ((s * 137) % 160) / 10 - 1,
-          z: ((s * 59) % 200) / 10 - 10,
+          x: hash01(s * 3 + 1) * 26 - 13,
+          y: hash01(s * 3 + 2) * 16 - 1,
+          z: hash01(s * 3 + 3) * 20 - 10,
           speedY: 0.55 + (s % 7) * 0.14,
           swayPhase: s * 0.6,
           size: 0.8 + (s % 4) * 0.45
@@ -2237,6 +2242,35 @@
         return c;
       }
 
+      function createSparkSprite(hexColor) {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, '#fff6e0');
+        grad.addColorStop(0.1, hexColor);
+        grad.addColorStop(0.4, hexToRgba(hexColor, 0.3));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      }
+
+      function createHazeSprite(hexColor) {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, hexToRgba(hexColor, 0.55));
+        grad.addColorStop(0.5, hexToRgba(hexColor, 0.18));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      }
+
       function createSharpDotSprite(hexColor) {
         var c = document.createElement('canvas');
         c.width = 64;
@@ -2433,9 +2467,9 @@
         this.idleSnow = [];
         for (var i = 0; i < 260; i++) {
           this.idleSnow.push({
-            x: ((i * 73) % 260) / 10 - 13,
-            y: ((i * 137) % 160) / 10 - 1,
-            z: ((i * 59) % 200) / 10 - 10,
+            x: hash01(i * 3 + 11) * 26 - 13,
+            y: hash01(i * 3 + 12) * 16 - 1,
+            z: hash01(i * 3 + 13) * 20 - 10,
             speedY: 0.55 + (i % 6) * 0.12,
             swayPhase: i * 0.5,
             size: 0.8 + (i % 4) * 0.4
@@ -2466,6 +2500,9 @@
           sharpNeedle: createSharpDotSprite(theme.needle),
           sharpLight: createSharpDotSprite(theme.light),
           sharpWhite: createSharpDotSprite('#ffffff'),
+          veilGold: createGlowSprite('#ffd9a0'),
+          veilSpark: createSparkSprite('#ffc47a'),
+          haze: createHazeSprite(theme.needle),
           candy: createCandySprite(),
           bell: createBellSprite(),
           flake: createFlakeSprite(),
@@ -2640,6 +2677,7 @@
       };
 
       SceneEngine.prototype.drawSprite = function (sprite, sx, sy, radiusPx, alpha) {
+        if (typeof this.alphaMul === 'number') alpha *= this.alphaMul;
         if (alpha <= 0.01 || radiusPx <= 0.2) return;
         this.ctx.globalAlpha = Math.min(1, alpha);
         this.ctx.drawImage(sprite, sx - radiusPx, sy - radiusPx, radiusPx * 2, radiusPx * 2);
@@ -2837,18 +2875,63 @@
           }
         }
 
-        if (t >= 2.8 && t <= 6.3) {
+        var veilFront = state.veilFrontY;
+        function litAt(y) {
+          var x = (y - veilFront) / 1.3;
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          return x * x * (3 - 2 * x);
+        }
+
+        // 三颗光球：长长的星尘拖尾，尾迹中的微尘会停留在空中
+        if (t >= 2.8 && t <= 6.4) {
           var su = Math.max(0, Math.min(1, (t - 3.0) / 3.2));
+          var orbFade = t > 6.1 ? Math.max(0, (6.4 - t) / 0.3) : Math.min(1, (t - 2.8) / 0.3);
+          var tailLen = 72;
           for (var k = 0; k < 3; k++) {
-            for (var tail = 0; tail < 14; tail++) {
-              var tu = Math.max(0, su - tail * 0.012);
+            for (var tail = tailLen - 1; tail >= 0; tail--) {
+              var tu = su - tail * 0.0055;
+              if (tu < 0) continue;
               var op = orbPath(k, tu);
-              var pj = project3D(op.x, op.y, op.z, this.cam);
-              if (pj.visible) {
-                var rPx = (tail === 0 ? 5.2 : 2.6) * pj.scale * 0.048;
-                var a = (1 - tail / 14) * (t > 6.1 ? (6.3 - t) * 5 : 1);
-                this.drawSprite(tail === 0 ? this.sprites.white : this.sprites.light, pj.sx, pj.sy, rPx, a);
+              var jr = tail * 0.0035;
+              var ja = tail * 2.39996 + k * 2.1;
+              var pj = project3D(op.x + Math.cos(ja) * jr, op.y + Math.sin(ja * 1.7) * jr * 0.6, op.z + Math.sin(ja) * jr, this.cam);
+              if (!pj.visible) continue;
+              var fall = 1 - tail / tailLen;
+              if (tail === 0) {
+                this.drawSprite(this.sprites.veilGold, pj.sx, pj.sy, 14 * pj.scale * 0.048, 0.55 * orbFade);
+                this.drawSprite(this.sprites.white, pj.sx, pj.sy, 5.5 * pj.scale * 0.048, orbFade);
+              } else {
+                this.drawSprite(tail % 3 === 0 ? this.sprites.sharpWhite : this.sprites.veilGold, pj.sx, pj.sy,
+                  (1.1 + fall * 2.0) * pj.scale * 0.03, Math.pow(fall, 1.3) * 0.8 * orbFade);
+                if (tail % 2 === 0) {
+                  var dr = 0.08 + tail * 0.006;
+                  var pd = project3D(op.x + Math.cos(ja * 3.1) * dr, op.y - tail * 0.004, op.z + Math.sin(ja * 3.1) * dr, this.cam);
+                  if (pd.visible) {
+                    this.drawSprite(this.sprites.sharpWhite, pd.sx, pd.sy, 0.8 * pd.scale * 0.03, Math.pow(fall, 1.1) * 0.4 * orbFade);
+                  }
+                }
               }
+            }
+          }
+        }
+
+        // 三球在树顶汇聚，迸出一圈柔光光环，随后化作光幕
+        if (t >= 5.9 && t <= 6.9) {
+          var hu = (t - 5.9) / 1.0;
+          var haloA = Math.sin(hu * Math.PI);
+          var haloR = 0.35 + hu * 1.6;
+          var haloY = TREE_CFG.height - 0.1 - hu * 0.5;
+          var pTop = project3D(0, haloY, 0, this.cam);
+          if (pTop.visible) {
+            this.drawSprite(this.sprites.veilGold, pTop.sx, pTop.sy, (30 + hu * 40) * pTop.scale * 0.03, haloA * 0.5);
+          }
+          for (var hk = 0; hk < 90; hk++) {
+            var ha = (hk / 90) * Math.PI * 2 + t * 0.8;
+            var hr = haloR * (0.85 + ((hk * 37) % 11) / 40);
+            var pH0 = project3D(Math.cos(ha) * hr, haloY + ((hk * 13) % 7 - 3) * 0.03, Math.sin(ha) * hr, this.cam);
+            if (pH0.visible) {
+              this.drawSprite(hk % 4 === 0 ? this.sprites.sharpWhite : this.sprites.veilGold, pH0.sx, pH0.sy, 1.6 * pH0.scale * 0.04, haloA * 0.85);
             }
           }
         }
@@ -2861,40 +2944,79 @@
           for (var pi = 0; pi < parts.length; pi++) {
             var bp = parts[pi];
             if (t < bp.bornAt) continue;
-            var grow = Math.min(1, (t - bp.bornAt) * 1.6);
-            var litBark = isLitStage && bp.y >= state.veilFrontY;
+            var grow = Math.min(1, (t - bp.bornAt) * 0.9);
+            var barkLit = litAt(bp.y);
             var pB = project3D(bp.x, bp.y, bp.z, this.cam);
             if (pB.visible) {
               var bSprite = this.sprites.bark[bp.color] || this.sprites.sharpNeedle;
-              this.drawSprite(bSprite, pB.sx, pB.sy, bp.size * pB.scale * (sk === 0 ? 0.05 : 0.036), grow * (litBark ? 1 : 0.6));
+              var bAlphaBase = sk === 0 ? 0.12 : 0.08;
+              var bAlphaLit = sk === 0 ? 0.9 : 0.55;
+              this.drawSprite(bSprite, pB.sx, pB.sy, bp.size * pB.scale * (sk === 0 ? 0.05 : 0.036), grow * (bAlphaBase + (bAlphaLit - bAlphaBase) * barkLit));
             }
           }
         }
         ctx.globalCompositeOperation = 'lighter';
 
+        // 针叶：从光球尾迹中飘出，缓缓落到枝头；光幕经过时柔和地渐亮
         var needles = state.treeData.needles;
+        var goldTrait = !!(state.profile.traits && state.profile.traits.gold);
         for (var n = 0; n < needles.length; n++) {
           var nd = needles[n];
           if (t < nd.bornAt) continue;
-          var dimAlpha = Math.min(0.24, (t - nd.bornAt) * 0.35);
-          var lit = isLitStage && nd.y >= state.veilFrontY;
-          var twinkle = 0.72 + 0.28 * Math.sin(t * 2.8 + nd.phase);
-          var alpha = lit ? (0.82 * twinkle) : dimAlpha;
-          var pN = project3D(nd.x, nd.y, nd.z, this.cam);
-          if (pN.visible) {
+          var flyU = Math.min(1, (t - nd.bornAt) / 1.5);
+          var flyE = 1 - Math.pow(1 - flyU, 3);
+          var nx = nd.x, ny = nd.y, nz = nd.z;
+          if (flyU < 1 && typeof nd.fromX === 'number') {
+            var swirl = (1 - flyE) * 0.6;
+            var cs = Math.cos(swirl), sn = Math.sin(swirl);
+            var ix = nd.fromX + (nd.x - nd.fromX) * flyE;
+            var iz = nd.fromZ + (nd.z - nd.fromZ) * flyE;
+            nx = ix * cs - iz * sn;
+            nz = ix * sn + iz * cs;
+            ny = nd.fromY + (nd.y - nd.fromY) * flyE + Math.sin(flyU * Math.PI) * 0.15;
+          }
+          var pN = project3D(nx, ny, nz, this.cam);
+          if (!pN.visible) continue;
+          var lf = litAt(nd.y);
+          var twinkle = 0.86 + 0.14 * Math.sin(t * 2.2 + nd.phase);
+          var dimA = (0.08 + 0.14 * flyE) * (flyU < 1 ? (0.6 + 0.4 * Math.sin(flyU * Math.PI)) + 0.4 * flyU : 1);
+          var baseSize = nd.size * pN.scale * (0.03 + 0.01 * lf);
+          if (lf < 0.98) {
+            this.drawSprite(this.sprites.needle, pN.sx, pN.sy, baseSize, dimA * (1 - lf));
+          }
+          if (lf > 0.02) {
             var spr = this.sprites.needle;
-            if (lit) {
-              if (nd.isGoldTip) {
-                spr = (state.profile.traits && state.profile.traits.gold) ? this.sprites.gold : this.sprites.light;
-              } else if (nd.tone === 'gem' && nd.gemColor && this.sprites.ornaments[nd.gemColor]) {
-                spr = this.sprites.ornaments[nd.gemColor];
-              } else if (nd.tone === 'aurora') {
-                spr = this.sprites.aurora;
-              } else if (nd.tone === 'frost') {
-                spr = this.sprites.white;
-              }
+            var toneA = 0.72;
+            if (nd.isGoldTip) {
+              spr = goldTrait ? this.sprites.gold : this.sprites.light;
+            } else if (nd.tone === 'gem' && nd.gemColor && this.sprites.ornaments[nd.gemColor]) {
+              spr = this.sprites.ornaments[nd.gemColor];
+              toneA = 0.6;
+            } else if (nd.tone === 'aurora') {
+              spr = this.sprites.aurora;
+              toneA = 0.55;
+            } else if (nd.tone === 'frost') {
+              spr = this.sprites.white;
+              toneA = 0.6;
             }
-            this.drawSprite(spr, pN.sx, pN.sy, nd.size * pN.scale * (lit ? 0.042 : 0.03), alpha);
+            this.drawSprite(spr, pN.sx, pN.sy, baseSize, toneA * twinkle * lf);
+          }
+        }
+
+        // 柔光雾：点亮后整棵树笼罩一层淡淡的辉光
+        if (isLitStage && this.sprites.haze) {
+          var hazeCount = 54;
+          for (var hz = 0; hz < hazeCount; hz++) {
+            var hzU = (hz + 0.5) / hazeCount;
+            var hzY = canopyY(hzU);
+            var hzLit = litAt(hzY);
+            if (hzLit <= 0.01) continue;
+            var hzR = TREE_CFG.radius * (1 - hzU * 0.94) * 0.55;
+            var hzA = hz * 2.39996;
+            var pHz = project3D(Math.cos(hzA) * hzR, hzY, Math.sin(hzA) * hzR, this.cam);
+            if (pHz.visible) {
+              this.drawSprite(this.sprites.haze, pHz.sx, pHz.sy, (1.4 + (1 - hzU) * 2.2) * pHz.scale, 0.07 * hzLit);
+            }
           }
         }
 
@@ -2905,10 +3027,18 @@
           var photos = (this.bgConfig && this.bgConfig.photos) || [];
           for (var o = 0; o < orns.length; o++) {
             var orn = orns[o];
-            if (orn.y < state.veilFrontY) continue;
+            var oLit = litAt(orn.y);
+            if (oLit <= 0.02) continue;
             var pO = project3D(orn.x, orn.y, orn.z, this.cam);
             if (pO.visible) {
-              var pulse = Math.min(1, (0.72 + 0.28 * Math.sin(t * 3.1 + orn.phase)) * beatBoost);
+              ctx.save();
+              ctx.translate(pO.sx, pO.sy);
+              var oScale = 0.55 + 0.45 * oLit;
+              ctx.scale(oScale, oScale);
+              ctx.translate(-pO.sx, -pO.sy);
+              var prevAlphaMul = this.alphaMul;
+              this.alphaMul = oLit;
+              var pulse = Math.min(1, (0.8 + 0.2 * Math.sin(t * 2.4 + orn.phase)) * beatBoost);
               var kind = orn.kind || 'bauble';
               if (kind === 'polaroid' && orn.photoIndex >= 0 && photos[orn.photoIndex] && photos[orn.photoIndex].polaroidSprite) {
                 var pSpr = photos[orn.photoIndex].polaroidSprite;
@@ -2966,30 +3096,52 @@
                 ctx.globalCompositeOperation = 'lighter';
                 this.drawSprite(oSpr, pO.sx, pO.sy, orn.size * pO.scale * 0.048, pulse * 0.52);
               }
+              this.alphaMul = prevAlphaMul;
+              ctx.restore();
             }
           }
         }
 
-        if (t >= 6.2 && t <= 9.6) {
+        // 金色光幕：一圈密集的金色火花裙边，从树顶向下扫过，前沿最亮
+        if (t >= 6.0 && t <= 9.5) {
           var vp = state.veilParticles;
-          var vLocalT = t - 6.2;
+          var veilFade = Math.min(1, (t - 6.0) / 0.35) * (t > 8.75 ? Math.max(0, 1 - (t - 8.75) / 0.75) : 1);
+          var veilSprite = goldTrait ? this.sprites.gold : this.sprites.veilSpark;
+          var frontY = Math.min(TREE_CFG.height - 0.2, veilFront);
           for (var vi = 0; vi < vp.length; vi++) {
             var vPart = vp[vi];
-            var age = vLocalT - vPart.delay;
-            if (age < 0 || age > 1.35) continue;
-            var fallU = Math.min(1, (vLocalT * 0.38) * vPart.speed);
-            var vy = Math.max(0.1, TREE_CFG.height * (1 - fallU) + vPart.yOffset);
-            var vr = (TREE_CFG.radius * (1 - vy / TREE_CFG.height) + 0.55) * vPart.radialJitter;
-            var vx = vr * Math.cos(vPart.angle + vLocalT * 0.4);
-            var vz = vr * Math.sin(vPart.angle + vLocalT * 0.4);
-            var pV = project3D(vx, vy, vz, this.cam);
-            if (pV.visible) {
-              var fade = 1 - (age / 1.35);
-              var veilSprite = this.sprites.light;
-              if (state.profile.traits && state.profile.traits.gold && (vi % 2 === 0)) {
-                veilSprite = this.sprites.gold;
-              }
-              this.drawSprite(veilSprite, pV.sx, pV.sy, vPart.size * pV.scale * 0.048, fade * 0.9);
+            var frac = (vi * 0.61803398875) % 1;
+            var drip = vi % 3 === 2;
+            var vy = drip
+              ? frontY - frac * 1.6 - ((t * 1.1 + frac) % 1) * 0.4
+              : frontY - 0.15 + Math.pow(frac, 1.35) * 2.2 + vPart.yOffset * 0.3;
+            if (vy < 0) {
+              if (drip) continue;
+              vy = 0.02;
+            }
+            if (vy > TREE_CFG.height) continue;
+            var vu = Math.max(0, Math.min(1, (vy - TREE_CFG.trunkH) / (TREE_CFG.height - TREE_CFG.trunkH)));
+            var vr = (TREE_CFG.radius * (1 - vu * 0.94) + 0.18) * vPart.radialJitter;
+            var va = vPart.angle + t * 0.35;
+            var pV = project3D(vr * Math.cos(va), vy, vr * Math.sin(va), this.cam);
+            if (!pV.visible) continue;
+            var vA = veilFade * (drip ? (1 - frac) * 0.5 : (0.22 + 0.5 * (1 - frac))) * (0.7 + 0.3 * Math.sin(t * 9 + vi));
+            var vR = vPart.size * pV.scale * (drip ? 0.02 : 0.022);
+            if (vA <= 0.01 || vR <= 0.2) continue;
+            ctx.globalAlpha = Math.min(1, vA);
+            ctx.drawImage(veilSprite, pV.sx - vR * 0.55, pV.sy - vR * 0.9, vR * 1.1, vR * 3.2);
+          }
+        }
+
+        // 光幕落地后，树底泛起一圈柔和的光环
+        if (t >= 8.5) {
+          var ringA = Math.min(1, (t - 8.5) / 0.8) * (t < 11 ? 1 : 0.4);
+          var ringR = 3.6 + Math.min(1, (t - 8.5) / 1.2) * 1.4;
+          for (var gr2 = 0; gr2 < 72; gr2++) {
+            var ga = (gr2 / 72) * Math.PI * 2;
+            var pG = project3D(Math.cos(ga) * ringR, 0.02, Math.sin(ga) * ringR, this.cam);
+            if (pG.visible) {
+              this.drawSprite(this.sprites.aurora, pG.sx, pG.sy, 1.8 * pG.scale * 0.05, ringA * 0.32);
             }
           }
         }
