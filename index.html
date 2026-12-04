@@ -1011,14 +1011,18 @@
       var traits = detectNameTraits(clean);
 
       var msg = sliceSafe((customMsg || '').trim(), 32);
+      var hasSalute = /^(致|予|给|to\s)/i.test(clean);
+      function salute(prefix) {
+        return hasSalute ? clean : prefix + ' ' + clean;
+      }
       if (!msg) {
         if (traits.love) {
-          msg = '致 ' + clean + ' · 这一场星河偏爱只为你亮起';
+          msg = salute('致') + ' · 这一场星河偏爱只为你亮起';
         } else {
           var templates = [
-            '致 ' + clean + ' · 愿星光为你闪烁',
-            '予 ' + clean + ' · 岁岁常欢愉，万事皆胜意',
-            '致 ' + clean + ' · 这一场冬夜星河只为你亮起',
+            salute('致') + ' · 愿星光为你闪烁',
+            salute('予') + ' · 岁岁常欢愉，万事皆胜意',
+            salute('致') + ' · 这一场冬夜星河只为你亮起',
             '冬夜星河，圣诞快乐 · ' + clean
           ];
           msg = templates[hash % templates.length];
@@ -4015,16 +4019,20 @@
             var starRays = (state.treeData && state.treeData.starPoints && state.treeData.starPoints.length)
               ? state.treeData.starPoints
               : null;
-            this.drawSprite(this.sprites.white, starProj.sx, starProj.sy, 32 * starPulse, 0.95);
+            var starS = starProj.scale;
+            var starAppear = Math.min(1, (t - 12.8) / 0.5);
+            this.drawSprite(this.sprites.veilGold, starProj.sx, starProj.sy, starS * 2.4 * starPulse, 0.45 * starAppear);
+            this.drawSprite(this.sprites.glint, starProj.sx, starProj.sy, starS * 3.6 * starPulse, 0.85 * starAppear);
+            this.drawSprite(this.sprites.white, starProj.sx, starProj.sy, starS * 0.95 * starPulse, 0.95 * starAppear);
 
             if (hasStarTrait) {
-              var outerBase = 34 * starPulse;
+              var outerBase = starS * 1.3 * starPulse;
               ctx.save();
               ctx.translate(starProj.sx, starProj.sy);
               ctx.rotate(t * 0.4);
               ctx.globalAlpha = 1;
               ctx.strokeStyle = 'rgba(255, 250, 230, 0.9)';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = Math.max(1.6, starS * 0.045);
               for (var rIdx = 0; rIdx < 8; rIdx++) {
                 var rayPt = (starRays && starRays.length === 8) ? starRays[rIdx] : null;
                 var aRay = (rayPt && typeof rayPt.angle === 'number') ? rayPt.angle : (rIdx / 8) * Math.PI * 2;
@@ -4047,7 +4055,7 @@
               ctx.scale(0.58, 0.58);
               ctx.globalAlpha = 1;
               ctx.strokeStyle = 'rgba(255, 250, 230, 0.9)';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = Math.max(1.6, starS * 0.045);
               for (var iIdx = 0; iIdx < 8; iIdx++) {
                 var aIn = (iIdx / 8) * Math.PI * 2 + Math.PI / 8;
                 var lenIn = outerBase * (iIdx % 2 === 0 ? 1 : 0.62);
@@ -4060,12 +4068,12 @@
             }
 
             if (hasSnowTrait) {
-              var iceLen = 26 * starPulse;
+              var iceLen = starS * 1.0 * starPulse;
               ctx.save();
               ctx.translate(starProj.sx, starProj.sy);
               ctx.globalAlpha = 1;
               ctx.strokeStyle = 'rgba(255, 250, 230, 0.9)';
-              ctx.lineWidth = 1.4;
+              ctx.lineWidth = Math.max(1.4, starS * 0.04);
               for (var ir = 0; ir < 6; ir++) {
                 var ia = (ir / 6) * Math.PI * 2;
                 ctx.beginPath();
@@ -4088,12 +4096,12 @@
 
             if (!hasStarTrait && !hasSnowTrait) {
               var rays = starRays ? starRays.length : 4;
-              var baseLen = 26 * starPulse;
+              var baseLen = starS * 1.0 * starPulse;
               ctx.save();
               ctx.translate(starProj.sx, starProj.sy);
               ctx.globalAlpha = 1;
               ctx.strokeStyle = 'rgba(255, 250, 230, 0.9)';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = Math.max(1.6, starS * 0.045);
               for (var dIdx = 0; dIdx < rays; dIdx++) {
                 var dPt = starRays ? starRays[dIdx] : null;
                 var aDef = (dPt && typeof dPt.angle === 'number') ? dPt.angle : (dIdx / rays) * Math.PI * 2;
